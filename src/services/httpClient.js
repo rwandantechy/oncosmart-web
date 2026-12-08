@@ -75,9 +75,24 @@ export async function request(
 
 const FILENAME_PATTERN = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i;
 
-/** Fetches a file with the access token attached, which a link cannot do. */
-export async function requestFile(path, { signal, defaultError = REQUEST_ERROR } = {}) {
-  const response = await fetch(apiUrl(path), { signal, headers: headersWithToken() });
+/** Fetches a file with either the workspace token or an anonymous JSON request. */
+export async function requestFile(
+  path,
+  { signal, defaultError = REQUEST_ERROR, body, anonymous = false } = {},
+) {
+  const hasBody = body !== undefined;
+  const jsonHeaders = hasBody ? { "Content-Type": "application/json" } : undefined;
+  let response;
+  try {
+    response = await fetch(apiUrl(path), {
+      signal,
+      headers: anonymous ? jsonHeaders : headersWithToken(jsonHeaders),
+      ...(hasBody && { method: "POST", body: JSON.stringify(body), cache: "no-store" }),
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new ApiError(defaultError, 0);
+  }
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     throw failure(response, payload?.detail, defaultError);

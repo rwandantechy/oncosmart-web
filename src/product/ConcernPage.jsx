@@ -2,7 +2,8 @@ import { useRef, useState } from "react";
 import SiteFooter from "../components/layout/SiteFooter";
 import SiteHeader from "../components/layout/SiteHeader";
 import { MAIN_CONTENT_ID } from "../content/states";
-import { saveReporter, submitConcern } from "../services/productService";
+import { downloadMedWatchForm, saveReporter, submitConcern } from "../services/productService";
+import { saveFile } from "../utils/download";
 
 const countries = ["United States", "United Kingdom", "Canada", "Ghana", "Nigeria"];
 const preferences = {
@@ -84,6 +85,8 @@ function OptionalProfile({ saved, country }) {
 
 function Handoff({ saved, country, onStartOver }) {
   const [copied, setCopied] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [formError, setFormError] = useState("");
   const summary = useRef(null);
   async function copy() {
     try {
@@ -93,12 +96,35 @@ function Handoff({ saved, country, onStartOver }) {
       summary.current.select();
     }
   }
+  async function downloadForm() {
+    setPreparing(true);
+    setFormError("");
+    try {
+      const { blob, filename } = await downloadMedWatchForm(saved.reference, saved.receipt);
+      if (blob.type !== "application/pdf") throw new Error("The server did not return a PDF.");
+      saveFile(blob, filename || "FDA-Form-3500.pdf");
+    } catch (error) {
+      setFormError(error.message || "The MedWatch form could not be prepared.");
+    } finally {
+      setPreparing(false);
+    }
+  }
+
   return (
     <>
       <section className="card product-stack" aria-labelledby="flag-saved">
         <h2 id="flag-saved">Concern saved for private review</h2>
         <p>Reference <strong>{saved.reference}</strong></p>
-        <p>Copy the product details below, then open the official reporting service to file your report.</p>
+        {saved.handoff.prefilled_form && (
+          <>
+            <p>U.S. health professionals can download FDA Form 3500 with the product details filled in. Open the PDF in Adobe Acrobat Reader, review and complete it, then follow the FDA submission instructions on the form.</p>
+            <div><button type="button" className="secondary-button" onClick={downloadForm} disabled={preparing}>
+              {preparing ? "Preparing MedWatch form…" : "Download prefilled MedWatch form"}
+            </button></div>
+            {formError && <p role="alert">{formError}</p>}
+          </>
+        )}
+        <p>For online filing, copy the product details and enter them in the official reporting service.</p>
         <label>Product summary<textarea ref={summary} readOnly value={saved.handoff.summary} rows={7} /></label>
         <div className="card-actions">
           <button type="button" className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy product details"}</button>

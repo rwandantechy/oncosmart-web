@@ -12,6 +12,12 @@ export const submitConcern = (body) => request("/api/concerns", { method: "POST"
 export const saveReporter = (reference, body) =>
   request(`/api/concerns/${encodeURIComponent(reference)}/profile`, { method: "POST", body, anonymous: true });
 
+export const downloadMedWatchForm = (reference, receipt) =>
+  requestFile(`/api/concerns/${encodeURIComponent(reference)}/medwatch`, {
+    anonymous: true, body: { receipt },
+    defaultError: "The MedWatch PDF could not be prepared. Use the product summary or try again.",
+  });
+
 export const list = (kind, offset = 0) => request(withQuery(`${admin}/${kind}`, { offset }));
 export const findNotices = (q) => request(withQuery("/api/alerts", { q, page_size: 20 }));
 export const saveRegistration = (body) => write(`${admin}/registrations`, "PUT", body);

@@ -1,3 +1,4 @@
+import { MarketMatches } from "../product/MarketAndCoverage";
 import { SEARCH } from "../content/search";
 import { formatDate } from "../utils/date";
 import { regulatorLabel, withFallback } from "../utils/text";
@@ -40,6 +41,7 @@ export default function AlertCard({
           </span>
         </a>
       </div>
+      <MarketMatches recordId={alert.record_id} />
       {explanationOpen && (
         <AlertExplanation
           alert={alert}

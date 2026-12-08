@@ -13,10 +13,11 @@ export const SITE_NAV_LABEL = "Main navigation";
 
 export const SITE_NAV = [
   { label: "Home", href: ROUTES.home },
-  { label: "About", href: ROUTES.about },
-  { label: "Learn", href: ROUTES.learn },
-  { label: "For health professionals", href: ROUTES.healthProfessionals },
-  { label: "For patients", href: ROUTES.patients },
+  { label: "About", href: campaignUrl(CAMPAIGN_PATHS.about) },
+  { label: "Learn", href: campaignUrl(CAMPAIGN_PATHS.whatAreFakeMedicines) },
+  { label: "For health professionals", href: campaignUrl(CAMPAIGN_PATHS.healthProfessionals) },
+  { label: "For patients", href: campaignUrl(CAMPAIGN_PATHS.patients) },
+  { label: "Flag a product concern", href: ROUTES.flagConcern },
   { label: "Alerts dashboard", href: ROUTES.adminOverview },
 ];
 
@@ -24,6 +25,7 @@ export const WORKSPACE_SECTIONS = {
   overview: "overview",
   assistant: "assistant",
   review: "review",
+  product: "product",
   collection: "collection",
   drugs: "drugs",
   settings: "settings",
@@ -56,6 +58,13 @@ export const WORKSPACE_NAV_GROUPS = [
         label: "Notice review",
         compactLabel: "Review",
         href: ROUTES.adminReview,
+        icon: "review",
+      },
+      {
+        id: WORKSPACE_SECTIONS.product,
+        label: "Product stewardship",
+        compactLabel: "Products",
+        href: ROUTES.adminProduct,
         icon: "review",
       },
       {
@@ -95,7 +104,7 @@ export const WORKSPACE_NAV_GROUPS = [
       {
         id: WORKSPACE_SECTIONS.publicView,
         label: "Public site",
-        href: ROUTES.home,
+        href: campaignUrl("/"),
         icon: "external",
         external: true,
       },
@@ -128,10 +137,11 @@ export const FOOTER = {
   copyrightHolder: "Johns Hopkins University. All rights reserved.",
   partnerLogoAlt: "Johns Hopkins Bloomberg School of Public Health and BESAFE",
   links: [
-    { label: "About", href: ROUTES.about },
-    { label: "Learn", href: ROUTES.learn },
-    { label: "For patients", href: ROUTES.patients },
-    { label: "For health professionals", href: ROUTES.healthProfessionals },
+    { label: "About", href: campaignUrl(CAMPAIGN_PATHS.about) },
+    { label: "Learn", href: campaignUrl(CAMPAIGN_PATHS.whatAreFakeMedicines) },
+    { label: "For patients", href: campaignUrl(CAMPAIGN_PATHS.patients) },
+  { label: "Flag a product concern", href: ROUTES.flagConcern },
+    { label: "For health professionals", href: campaignUrl(CAMPAIGN_PATHS.healthProfessionals) },
     { label: "Contact", href: campaignUrl(CAMPAIGN_PATHS.contact) },
   ],
   socialLabel: "BESAFE on the web",

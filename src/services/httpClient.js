@@ -52,15 +52,16 @@ function failure(response, detail, defaultError) {
 
 export async function request(
   path,
-  { method = "GET", body, signal, defaultError = REQUEST_ERROR } = {},
+  { method = "GET", body, signal, defaultError = REQUEST_ERROR, anonymous = false } = {},
 ) {
   const hasBody = body !== undefined;
+  const jsonHeaders = hasBody ? { "Content-Type": "application/json" } : undefined;
   let response;
   try {
     response = await fetch(apiUrl(path), {
       method,
       signal,
-      headers: headersWithToken(hasBody ? { "Content-Type": "application/json" } : undefined),
+      headers: anonymous ? jsonHeaders : headersWithToken(jsonHeaders),
       ...(hasBody ? { body: JSON.stringify(body) } : {}),
     });
   } catch (error) {

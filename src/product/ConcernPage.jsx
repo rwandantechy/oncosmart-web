@@ -1,0 +1,196 @@
+import { useRef, useState } from "react";
+import SiteFooter from "../components/layout/SiteFooter";
+import SiteHeader from "../components/layout/SiteHeader";
+import { MAIN_CONTENT_ID } from "../content/states";
+import { saveReporter, submitConcern } from "../services/productService";
+
+const countries = ["United States", "United Kingdom", "Canada", "Ghana", "Nigeria"];
+const preferences = {
+  flag_follow_up: "Contact me about this flag",
+  product_alerts: "Send me product alerts",
+  survey_invites: "Invite me to surveys",
+};
+const maxPhoto = 1024 * 1024;
+const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+
+function serialisePhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("A selected photo could not be opened."));
+    reader.onload = () => resolve({ mime_type: file.type, data: reader.result.split(",")[1] });
+    reader.readAsDataURL(file);
+  });
+}
+
+function Field({ label, name, required = false, maxLength = 160, ...props }) {
+  return <label>{label}<input name={name} required={required} maxLength={maxLength} {...props} /></label>;
+}
+
+function OptionalProfile({ saved, country }) {
+  const [choices, setChoices] = useState({});
+  const [profileState, setProfileState] = useState("");
+  const [pending, setPending] = useState(false);
+  const needsEmail = Object.values(choices).some(Boolean);
+
+  async function register(event) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    setPending(true);
+    setProfileState("");
+    try {
+      await saveReporter(saved.reference, {
+        receipt: saved.receipt,
+        profession: values.get("profession"),
+        country: values.get("country"),
+        practice_setting: values.get("practice_setting"),
+        email: values.get("email") || null,
+        ...choices,
+      });
+      setProfileState("saved");
+    } catch (error) {
+      setProfileState(error.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (profileState === "saved") return <p role="status">Your profile and contact choices were saved.</p>;
+
+  return (
+    <details className="card">
+      <summary>Register an optional professional profile</summary>
+      <form className="product-form" onSubmit={register}>
+        <div className="product-fields">
+          <Field label="Profession" name="profession" required />
+          <Field label="Country" name="country" defaultValue={country} required />
+          <Field label="Practice setting" name="practice_setting" required />
+        </div>
+        <fieldset>
+          <legend>Contact preferences</legend>
+          {Object.entries(preferences).map(([key, label]) => (
+            <label className="product-check" key={key}>
+              <input type="checkbox" checked={Boolean(choices[key])} onChange={(event) => setChoices({ ...choices, [key]: event.target.checked })} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        {needsEmail && <Field label="Your email" name="email" type="email" maxLength={254} required />}
+        {profileState && <p role="alert">{profileState}</p>}
+        <div><button className="secondary-button" disabled={pending}>Save profile</button></div>
+      </form>
+    </details>
+  );
+}
+
+function Handoff({ saved, country, onStartOver }) {
+  const [copied, setCopied] = useState(false);
+  const summary = useRef(null);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(saved.handoff.summary);
+      setCopied(true);
+    } catch {
+      summary.current.select();
+    }
+  }
+  return (
+    <>
+      <section className="card product-stack" aria-labelledby="flag-saved">
+        <h2 id="flag-saved">Concern saved for private review</h2>
+        <p>Reference <strong>{saved.reference}</strong></p>
+        <p>Copy the product details below, then open the official reporting service to file your report.</p>
+        <label>Product summary<textarea ref={summary} readOnly value={saved.handoff.summary} rows={7} /></label>
+        <div className="card-actions">
+          <button type="button" className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy product details"}</button>
+          {saved.handoff.url
+            ? <a href={saved.handoff.url} target="_blank" rel="noreferrer">Open {saved.handoff.label}</a>
+            : <a href={saved.handoff.directory_url} target="_blank" rel="noreferrer">Find a national medicines authority</a>}
+        </div>
+      </section>
+      <OptionalProfile saved={saved} country={country} />
+      <button type="button" className="secondary-button" onClick={onStartOver}>Flag another product</button>
+    </>
+  );
+}
+
+export default function ConcernPage() {
+  const requestId = useRef(null);
+  const [saved, setSaved] = useState(null);
+  const [country, setCountry] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    const files = values.getAll("photos").filter((file) => file.size);
+    setError("");
+    if (files.length > 2 || files.some((file) => file.size > maxPhoto || !imageTypes.includes(file.type))) {
+      setError("Choose up to two JPG, PNG or WebP photos, each 1 MB or smaller.");
+      return;
+    }
+    setPending(true);
+    try {
+      requestId.current ||= crypto.randomUUID();
+      const enteredCountry = values.get("country").trim();
+      const response = await submitConcern({
+        request_id: requestId.current,
+        product_name: values.get("product_name"),
+        country: enteredCountry,
+        batch: values.get("batch"),
+        expiry: values.get("expiry"),
+        source: values.get("source"),
+        observation: values.get("observation"),
+        photos: await Promise.all(files.map(serialisePhoto)),
+        product_only_confirmed: values.has("confirmed"),
+      });
+      setCountry(enteredCountry);
+      setSaved(response);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function restart() {
+    requestId.current = null;
+    setSaved(null);
+  }
+
+  return (
+    <>
+      <SiteHeader />
+      <main id={MAIN_CONTENT_ID} className="container product-page product-stack">
+        <h1>Flag a Product Concern</h1>
+        {saved ? <Handoff saved={saved} country={country} onStartOver={restart} /> : (
+          <>
+            <p>Describe the medicine and what looked wrong. Your flag goes to the internal review team and you can continue to the regulator afterwards.</p>
+            <form className="card product-form" onSubmit={submit}>
+              <div className="product-fields">
+                <Field label="Product name" name="product_name" required />
+                <Field label="Country where you found it" name="country" list="report-countries" required />
+                <datalist id="report-countries">{countries.map((item) => <option key={item} value={item} />)}</datalist>
+                <Field label="Batch or lot number (optional)" name="batch" />
+                <Field label="Expiry as shown on the pack (optional)" name="expiry" />
+              </div>
+              <Field label="Where the product came from (optional)" name="source" maxLength={250} />
+              <label>What looked wrong?<textarea name="observation" rows={4} maxLength={1800} required /></label>
+              <label>Product photos (optional)
+                <input type="file" name="photos" accept={imageTypes.join(",")} multiple />
+                <small>Up to two photos, 1 MB each. Photograph the product or packaging only.</small>
+              </label>
+              <label className="product-check">
+                <input type="checkbox" name="confirmed" required />
+                I have kept patient names, contact details, and medical records out of this flag and its photos.
+              </label>
+              {error && <p role="alert">{error}</p>}
+              <div><button className="secondary-button" disabled={pending}>{pending ? "Saving…" : "Save private concern"}</button></div>
+            </form>
+          </>
+        )}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

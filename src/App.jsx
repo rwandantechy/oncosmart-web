@@ -15,6 +15,8 @@ import {
   pageForPath,
 } from "./config/routes";
 import ContentPage from "./pages/ContentPage";
+import ConcernPage from "./product/ConcernPage";
+import ProductWorkspace from "./product/ProductWorkspace";
 import SearchPage from "./search/SearchPage";
 
 function LoginPage() {
@@ -37,6 +39,8 @@ const PAGE_VIEWS = {
   [PAGES.healthProfessionals]: () => <ContentPage page={PAGES.healthProfessionals} />,
   [PAGES.patients]: () => <ContentPage page={PAGES.patients} />,
   [PAGES.adminAssistant]: () => <ResearchAssistantPage />,
+  [PAGES.flagConcern]: () => <ConcernPage />,
+  [PAGES.adminProduct]: () => <ProductWorkspace />,
   [PAGES.adminReview]: () => <ReviewPage />,
   [PAGES.adminCollection]: () => <CollectionToolsPage />,
   [PAGES.adminDrugs]: () => <DrugListPage />,

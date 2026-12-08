@@ -1,3 +1,4 @@
+import { SourceCoverage } from "../product/MarketAndCoverage";
 import WorldCountryMap from "../components/map/WorldCountryMap";
 import EmptyState from "../components/ui/EmptyState";
 import Skeleton from "../components/ui/Skeleton";
@@ -74,6 +75,7 @@ export default function SearchPage() {
           loading={isBusy}
           disabled={phase === SEARCH_PHASES.unavailable}
         />
+        <SourceCoverage />
         {phase !== SEARCH_PHASES.unavailable && countries.length > 0 ? (
           <section className="search-map-panel" aria-label={SEARCH.map.title}>
             <div className="search-map-heading">

@@ -7,6 +7,20 @@ const ICON_PATHS = {
       <rect x="14" y="14" width="6" height="6" rx="1" />
     </>
   ),
+  conversation: <path d="M6 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-5 4v-4H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 10h8" />,
+  noticeReview: (
+    <>
+      <rect x="5" y="4" width="14" height="16" rx="2" />
+      <path d="M8.5 8h7m-7 5 2.5 2.5 4-4" />
+    </>
+  ),
+  productReport: (
+    <>
+      <path d="M4 8h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Zm0 0 2-4h12l2 4m-8 3v3" />
+      <circle cx="12" cy="17" r=".55" fill="currentColor" stroke="none" />
+    </>
+  ),
+  settingsSliders: <path d="M4 7h4m5 0h7M4 12h9m5 0h2M4 17h2m5 0h9M8 5v4m5 1v4m-7 1v4" />,
   assistant: (
     <>
       <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v5a2.5 2.5 0 0 1-2.5 2.5H12l-3.5 3v-3h-1A2.5 2.5 0 0 1 5 11.5v-5Z" />
@@ -135,6 +149,7 @@ const ICON_VARIANTS = {
   default: { className: "icon", strokeWidth: 2 },
   soft: { className: "icon", strokeWidth: 1.8 },
   menu: { className: "menu-icon", strokeWidth: 1.8 },
+  workspace: { className: "workspace-nav-icon", strokeWidth: 1.8 },
   chevron: { className: "account-chevron", strokeWidth: 2 },
   brand: { className: "icon", strokeWidth: 0 },
 };

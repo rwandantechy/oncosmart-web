@@ -21,7 +21,7 @@ function NavLink({ item, active }) {
       href={item.href}
       aria-current={isActive ? "page" : undefined}
     >
-      <Icon name={item.icon} variant="menu" />
+      <Icon name={item.icon} variant="workspace" />
       <span className="side-link-label">
         <span className="side-link-wide">{item.label}</span>
         <span className="side-link-narrow">{item.compactLabel || item.label}</span>

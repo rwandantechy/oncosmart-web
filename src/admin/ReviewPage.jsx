@@ -4,6 +4,7 @@ import DataScopeNote from "../components/layout/DataScopeNote";
 import EmptyState from "../components/ui/EmptyState";
 import ErrorBanner from "../components/ui/ErrorBanner";
 import IconButton from "../components/ui/IconButton";
+import Pagination from "../components/ui/Pagination";
 import { ROUTES } from "../config/routes";
 import { REVIEW } from "../content/review";
 import { WORKSPACE_SECTIONS } from "../content/site";
@@ -13,6 +14,7 @@ import ReviewEditForm from "./review/ReviewEditForm";
 import ReviewEvidence from "./review/ReviewEvidence";
 import ReviewFilters from "./review/ReviewFilters";
 import ReviewTable from "./review/ReviewTable";
+import { REVIEW_VIEWS, reviewView } from "./review/triage";
 import useReviewQueue from "./review/useReviewQueue";
 
 export default function ReviewPage() {
@@ -40,7 +42,7 @@ export default function ReviewPage() {
     }
   }
 
-  const emptyCopy = queue.hasFilters ? REVIEW.emptyFiltered : REVIEW.empty;
+  const emptyCopy = queue.hasFilters ? REVIEW.emptyFiltered : queue.queueTotal ? REVIEW.emptyGroup : REVIEW.empty;
   const showEmpty = !queue.loading && !queue.error && queue.total === 0;
 
   return (
@@ -61,7 +63,7 @@ export default function ReviewPage() {
             <p className="review-count" aria-live="polite">
               {queue.loading
                 ? REVIEW.busyLabel
-                : REVIEW.count(queue.total, queue.hasFilters)}
+                : REVIEW.count(queue.queueTotal)}
             </p>
             <IconButton
               name="restart"
@@ -72,6 +74,17 @@ export default function ReviewPage() {
             />
           </div>
         </div>
+        {!queue.loading && queue.queueTotal > 0 && (
+          <div className="review-triage" role="group" aria-label="Review queue views">
+            {Object.entries(REVIEW_VIEWS).map(([key, { label, description }]) => (
+              <button key={key} type="button" className="review-triage-card" data-view={key}
+                aria-pressed={queue.view === key} onClick={() => queue.selectView(key)}>
+                <span className="review-triage-label">{label} <strong>{queue.counts[key]}</strong></span>
+                {description && <small>{description}</small>}
+              </button>
+            ))}
+          </div>
+        )}
         {queue.queueTotal > 0 || queue.hasFilters ? (
           <ReviewFilters
             filters={queue.filters}
@@ -93,6 +106,7 @@ export default function ReviewPage() {
             onOpen={(record) => { setDirty(false); setFeedback(""); setSelected(record); }}
           />
         )}
+        <Pagination page={queue.page} pageCount={queue.pageCount} onChange={queue.setPage} labels={REVIEW.pagination} />
       </section>
       <DataScopeNote {...REVIEW.scope} />
       {selected ? (
@@ -116,7 +130,7 @@ export default function ReviewPage() {
               {dirty && <p>Save your changes before approving this notice.</p>}
               <ReviewActions
                 busy={Boolean(queue.busyId)}
-                approvalDisabled={dirty}
+                approvalDisabled={dirty || reviewView(selected) !== "ready"}
                 showClose
                 onApprove={() => runAction(queue.approve, "Notice approved.")}
                 onReject={() => runAction(queue.reject, "Notice rejected.")}

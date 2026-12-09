@@ -4,6 +4,7 @@ import { SKELETON_LINES } from "../../config/ui";
 import { REVIEW } from "../../content/review";
 import { formatDate } from "../../utils/date";
 import { withFallback } from "../../utils/text";
+import { REVIEW_VIEWS, reviewView } from "./triage";
 
 export default function ReviewTable({
   items,
@@ -28,6 +29,7 @@ export default function ReviewTable({
           {items.map((item) => {
             const issues = item.validation_errors || [];
             const rowBusy = busyId === item.record_id;
+            const view = reviewView(item);
             return (
               <tr key={item.record_id} className={rowBusy ? "is-busy" : undefined}>
                 <td data-label="Publication">{formatDate(item.publish_date)}</td>
@@ -43,6 +45,7 @@ export default function ReviewTable({
                   </button>
                 </td>
                 <td>
+                  <span className="review-status" data-view={view}>{REVIEW_VIEWS[view].label}</span>
                   {issues.length ? (
                     <ul className="review-issue-list">
                       {issues.map((issue) => (
@@ -50,7 +53,7 @@ export default function ReviewTable({
                       ))}
                     </ul>
                   ) : (
-                    <span className="review-no-issues">{REVIEW.noIssues}</span>
+                    view === "evidence" && <span className="review-no-issues">Eligibility decision missing</span>
                   )}
                 </td>
                 <td data-label="Country">{withFallback(item.source_country, REVIEW.missingCountry)}</td>

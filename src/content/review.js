@@ -18,13 +18,9 @@ export const REVIEW = {
   loadError: "The review list could not be loaded. Please try again shortly.",
   actionError: "That action could not be completed. Please try again.",
   saveError: "Those edits could not be saved. Please try again.",
-  count: (total, filtered) => {
-    if (total === 0) return "No notices are waiting.";
-    if (filtered) {
-      return `${total} notice${total === 1 ? "" : "s"} match these filters.`;
-    }
-    return `${total} notice${total === 1 ? "" : "s"} waiting for review.`;
-  },
+  count: (total) => total === 0
+    ? "No notices are waiting."
+    : `${total} notice${total === 1 ? "" : "s"} waiting for review.`,
   empty: {
     title: "Nothing waiting",
     body: "New notices awaiting approval will appear here after collection.",
@@ -32,6 +28,16 @@ export const REVIEW = {
   emptyFiltered: {
     title: "No matches",
     body: "No waiting notices match these filters. Clear filters to see the full queue.",
+  },
+  emptyGroup: {
+    title: "No drafts in this view",
+    body: "Choose another view to see the remaining drafts.",
+  },
+  pagination: {
+    regionLabel: "Review pages",
+    previousLabel: "Previous",
+    nextLabel: "Next",
+    status: (page, total) => `Page ${page} of ${total}`,
   },
   filters: {
     regionLabel: "Filter notices waiting for review",
@@ -53,7 +59,6 @@ export const REVIEW = {
   missingProduct: "Product not named",
   missingReason: "Reason not provided",
   missingCountry: "Country not stated",
-  noIssues: "No listed issues — review the full notice before deciding.",
   actionsHeading: "Actions",
   approveLabel: "Approve for publication",
   rejectLabel: "Reject",
@@ -68,10 +73,7 @@ export const REVIEW = {
   editHeading: "Correct notice fields",
   evidence: {
     heading: "Oncology review evidence",
-    match: (ingredients, label) =>
-      `Matched ${ingredients.length === 1 ? "INN" : "INNs"}: ${ingredients.join(", ")}. The saved product name matches “${label}” in the current catalog.`,
     missingMatch: "No INN match could be reproduced from the saved product name.",
-    unverified: "Product-level oncology relevance unverified.",
     instructions:
       "Check the regulator’s product details and confirm that the specific product fits the collection’s scope before approving.",
     recallNumber: (number) => `FDA recall ${number}`,
@@ -95,9 +97,18 @@ export const REVIEW = {
     "missing publish_date": "Publication date is missing",
     "publish_date must match PIPELINE_DATE_PATTERN": "Publication date is not a full calendar date",
     "duplicate record_id": "This notice looks like a duplicate",
+    "Add affected-product evidence from the regulator.": "Product evidence missing",
+    "No exact verified identity was found for the affected product.": "No catalogue match",
+    "The product name and reported active ingredients need reconciliation.": "Product and ingredients need checking",
+    "The name matches more than one medicine or presentation.": "Ambiguous product match",
+    "The oncology presentation or route needs confirmation.": "Formulation or route needs checking",
+    "Direct anticancer use has not been verified in the catalogue.": "Direct anticancer use unverified",
+    "Affected-product evidence must come from the original regulator.": "Verify the regulator source",
+    "The display name does not agree with the affected product.": "Display name and product differ",
   },
   issueLabel(issue) {
-    return this.issueLabels[issue] || issue;
+    const reason = issue.replace(/^Oncology eligibility (?:conditional|excluded):\s*/i, "");
+    return this.issueLabels[reason] || reason;
   },
   scope: {
     id: "review-scope",

@@ -6,6 +6,9 @@ import {
   rejectReview,
   updateReview,
 } from "../../services/reviewService";
+import { reviewView } from "./triage";
+
+const PAGE_SIZE = 15;
 
 const EMPTY_FILTERS = {
   q: "",
@@ -19,7 +22,8 @@ const EMPTY_FILTERS = {
 function matchesFilters(item, filters) {
   const query = filters.q.trim().toLowerCase();
   if (query) {
-    const haystack = [item.product_name, item.reason, item.more_info, item.manufacturer]
+    const haystack = [item.product_name, item.affected_product?.name, item.reason, item.more_info,
+      item.manufacturer, item.source_recall_number, ...(item.matched_inns || [])]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
@@ -44,6 +48,8 @@ export default function useReviewQueue() {
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [view, setView] = useState("ready");
+  const [requestedPage, setPage] = useState(1);
 
   const reload = useCallback(async (signal) => {
     setLoading(true);
@@ -66,10 +72,18 @@ export default function useReviewQueue() {
     return () => controller.abort();
   }, [reload]);
 
-  const filteredItems = useMemo(
-    () => items.filter((item) => matchesFilters(item, filters)),
-    [items, filters],
-  );
+  const groups = useMemo(() => {
+    const groups = { ready: [], evidence: [], excluded: [], all: [] };
+    for (const item of items) {
+      if (!matchesFilters(item, filters)) continue;
+      groups.all.push(item);
+      groups[reviewView(item)].push(item);
+    }
+    return groups;
+  }, [items, filters]);
+  const filteredItems = groups[view];
+  const pageCount = Math.ceil(filteredItems.length / PAGE_SIZE);
+  const page = Math.min(requestedPage, Math.max(1, pageCount));
 
   const countries = useMemo(
     () =>
@@ -97,9 +111,18 @@ export default function useReviewQueue() {
 
   const updateFilter = useCallback((key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
+    setPage(1);
   }, []);
 
-  const clearFilters = useCallback(() => setFilters(EMPTY_FILTERS), []);
+  const clearFilters = useCallback(() => {
+    setFilters(EMPTY_FILTERS);
+    setPage(1);
+  }, []);
+
+  function selectView(value) {
+    setView(value);
+    setPage(1);
+  }
 
   async function act(recordId, action, { remove = true } = {}) {
     setBusyId(recordId);
@@ -136,9 +159,15 @@ export default function useReviewQueue() {
   }
 
   return {
-    items: filteredItems,
+    items: filteredItems.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     total: filteredItems.length,
     queueTotal: items.length,
+    counts: Object.fromEntries(Object.entries(groups).map(([key, records]) => [key, records.length])),
+    view,
+    selectView,
+    page,
+    pageCount,
+    setPage,
     loading,
     busyId,
     error,

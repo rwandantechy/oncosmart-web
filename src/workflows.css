@@ -491,3 +491,201 @@
   .dashboard-records-table td.empty-table { grid-column: 1 / -1; }
   .dashboard-records-table td:nth-child(3) { text-align: end; }
 }
+
+/* Private product concern review */
+.stewardship-concerns {
+  min-width: 0;
+}
+.stewardship-concerns > h2 {
+  margin: 0.1rem 0 0.8rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+  color: var(--color-heading);
+}
+.concern-review-card {
+  container-type: inline-size;
+  min-width: 0;
+  border: 1px solid var(--color-border-card);
+  border-radius: 0.7rem;
+  background: white;
+}
+.concern-review-card[open] {
+  border-color: var(--color-border-control);
+}
+.concern-review-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 4.25rem;
+  padding: 0.85rem clamp(0.8rem, 2vw, 1.25rem);
+  border-radius: 0.65rem;
+  list-style: none;
+}
+.concern-review-heading::-webkit-details-marker { display: none; }
+.concern-review-heading:hover { background: var(--color-surface-row-hover); }
+.concern-review-heading:focus-visible {
+  outline-offset: -3px;
+}
+.concern-review-heading > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-detail);
+}
+.concern-review-card[open] > .concern-review-heading {
+  border-bottom: 1px solid var(--color-border-detail);
+  border-radius: 0.65rem 0.65rem 0 0;
+  background: var(--color-surface-warning);
+}
+.concern-review-card[open] > .concern-review-heading > .icon { transform: rotate(180deg); }
+.concern-title-group {
+  display: grid;
+  gap: 0.2rem;
+  overflow-wrap: anywhere;
+}
+.concern-title-group strong { font-size: clamp(0.95rem, 1.5vw, 1.12rem); line-height: 1.35; }
+.concern-title-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
+  color: var(--color-text-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.concern-status {
+  border: 1px solid var(--color-border-panel);
+  border-radius: 999px;
+  background: var(--color-surface-filters);
+  color: var(--color-text-detail);
+  padding: 0.2rem 0.55rem;
+  font-size: 0.73rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.concern-status[data-status="new"] {
+  background: var(--color-badge-blue-surface);
+  color: var(--color-heading);
+  border-color: var(--color-badge-blue-surface);
+}
+.concern-status[data-status="in_review"] {
+  background: var(--color-amber-surface);
+  color: var(--color-amber-text);
+  border-color: var(--color-amber-surface);
+}
+.concern-status[data-status="closed"] {
+  background: var(--color-teal-surface-success);
+  color: var(--color-teal-success-text);
+  border-color: var(--color-teal-border-success);
+}
+.concern-review-body {
+  display: grid;
+  align-items: start;
+  gap: 1.15rem;
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+}
+.concern-report { display: grid; gap: 1.15rem; min-width: 0; }
+.concern-review-card h3 {
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: 750;
+  margin: 0 0 0.45rem;
+}
+.concern-observation {
+  max-width: 72ch;
+  color: var(--color-ink);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.concern-pack, .concern-permissions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+.concern-pack > div {
+  padding: 0.65rem 0.75rem;
+  background: var(--color-surface-filters);
+  border: 1px solid var(--color-border-filters);
+  border-radius: 0.4rem;
+}
+.concern-pack dt, .concern-permissions dt {
+  color: var(--color-text-body);
+  font-size: 0.79rem;
+  text-transform: none;
+}
+.concern-pack dd, .concern-permissions dd {
+  font-size: 0.89rem;
+  color: var(--color-ink);
+  margin: 0.12rem 0 0;
+  overflow-wrap: anywhere;
+}
+.concern-profile {
+  min-width: 0;
+  border-top: 1px solid var(--color-border-detail);
+  padding-top: 0.35rem;
+}
+.concern-profile summary { width: fit-content; padding-block: 0.55rem; font-size: 0.89rem; }
+.concern-profile p { color: var(--color-text-detail); font-size: 0.88rem; }
+.concern-profile-email { overflow-wrap: anywhere; }
+.concern-permissions { margin-top: 0.7rem; }
+.concern-permissions > div { border-top: 1px solid var(--color-border-detail); padding-top: 0.45rem; }
+.concern-count { color: var(--color-text-body); font-size: 0.76rem; margin-inline-start: 0.2rem; }
+.concern-photo-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.concern-subtle-button, .concern-save {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.concern-subtle-button {
+  border: 1px solid var(--color-border-control);
+  background: white;
+  color: var(--color-heading);
+}
+.concern-subtle-button:hover { border-color: var(--color-submit); }
+.concern-subtle-button .icon { width: 16px; height: 16px; }
+.concern-photo-preview { margin: 0.65rem 0 0; }
+.concern-photo-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+  border: 1px solid var(--color-border-detail);
+  border-radius: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+.concern-review-controls {
+  min-width: 0;
+  background: var(--color-surface-filters);
+  border: 1px solid var(--color-border-detail);
+  border-radius: 0.55rem;
+  padding: 0.9rem;
+}
+.concern-review-controls .product-form { margin: 0.65rem 0 0; gap: 0.85rem; }
+.concern-review-controls label { font-size: 0.86rem; font-weight: 700; }
+.concern-review-controls :is(select, textarea) { min-height: 44px; font-weight: 400; }
+.concern-review-controls select { appearance: auto; }
+.concern-review-controls small { color: var(--color-text-detail); font-weight: 400; }
+.concern-save { background: var(--color-submit); color: white; }
+.concern-save:hover:not(:disabled) { background: var(--color-submit-hover); }
+.concern-save:disabled { opacity: 0.65; cursor: wait; }
+.concern-reference {
+  border-top: 1px solid var(--color-border-detail);
+  padding: 0.7rem clamp(0.85rem, 2vw, 1.35rem);
+  color: var(--color-text-body);
+  font-size: 0.77rem;
+  overflow-wrap: anywhere;
+}
+.concern-reference code { margin-inline-start: 0.35rem; }
+@container (min-width: 48rem) {
+  .concern-review-body {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.47fr);
+  }
+}

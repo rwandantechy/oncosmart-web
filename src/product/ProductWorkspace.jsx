@@ -5,6 +5,7 @@ import { ADMIN_ROLE } from "../config/auth";
 import { ROUTES } from "../config/routes";
 import { WORKSPACE_SECTIONS } from "../content/site";
 import * as api from "../services/productService";
+import ConcernReviewCard from "./ConcernReviewCard";
 
 const identity = [
   ["brand", "Brand"], ["licence_holder", "Licence holder"], ["manufacturer", "Manufacturer"],
@@ -19,7 +20,6 @@ const agreementFields = [
   ["data_owner", "Data owner"], ["country", "Market"], ["signed_on", "Date signed", "date", false],
   ["ends_on", "End date", "date", false],
 ];
-const choices = { flag_follow_up: "Follow-up about this flag", product_alerts: "Product alerts", survey_invites: "Surveys" };
 const sections = { notices: "Alert publication", registrations: "Market registrations", concerns: "Private concerns", partners: "Partner agreements" };
 
 function Fields({ fields, values = {}, readOnly = [] }) {
@@ -260,57 +260,6 @@ function RegistryTools() {
   );
 }
 
-function ConcernReview({ flag, onChange }) {
-  const action = useAction();
-  async function save(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const result = await action.run(() => api.reviewConcern(flag.id, {
-      status: form.get("status"), notes: form.get("notes"),
-    }), "Review saved.");
-    if (result) onChange();
-  }
-
-  function download(index) {
-    void action.run(async () => {
-      const { blob, filename } = await api.concernPhoto(flag.id, index);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename || "product-photo";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-  }
-
-  return (
-    <details className="card product-stack">
-      <summary>{flag.product_name} · {flag.country} · {flag.status.replaceAll("_", " ")}</summary>
-      <p>Reference {flag.id} · {flag.created_at?.slice(0, 10)}</p>
-      <dl className="product-fields">
-        {["batch", "expiry", "source", "observation"].map((key) => <div key={key}><dt>{key}</dt><dd>{flag[key] || "—"}</dd></div>)}
-      </dl>
-      {!!flag.photo_count && <div className="card-actions">{Array.from({ length: flag.photo_count }, (_, index) => (
-        <button key={index} className="secondary-button" disabled={action.busy} onClick={() => download(index)}>Download photo {index + 1}</button>
-      ))}</div>}
-      {flag.profile && <div>
-        <h3>Optional reporter profile</h3>
-        <p>{flag.profile.profession} · {flag.profile.practice_setting} · {flag.profile.country}</p>
-        {flag.profile.email && <p>{flag.profile.email}</p>}
-        <ul>{Object.entries(choices).map(([key, label]) => <li key={key}>{label} · {flag.profile[key] ? "Allowed" : "Declined"}</li>)}</ul>
-      </div>}
-      <form className="product-form" onSubmit={save}>
-        <label>Review status<select name="status" defaultValue={flag.status}>
-          <option value="new">New</option><option value="in_review">In review</option><option value="closed">Closed</option>
-        </select></label>
-        <label>Internal notes<textarea name="notes" maxLength={250} defaultValue={flag.notes || ""} /></label>
-        <div><button className="secondary-button" disabled={action.busy}>Save review</button></div>
-      </form>
-      <Feedback action={action} />
-    </details>
-  );
-}
-
 function PartnerTools() {
   const action = useAction();
   const [editing, setEditing] = useState(null);
@@ -360,7 +309,6 @@ function PartnerTools() {
 export default function ProductWorkspace() {
   const isAdmin = useSessionUser()?.role === ADMIN_ROLE;
   const [section, setSection] = useState("notices");
-  const [revision, setRevision] = useState(0);
 
   return (
     <AdminLayout active={WORKSPACE_SECTIONS.product} icon="review" title="Product stewardship">
@@ -373,9 +321,12 @@ export default function ProductWorkspace() {
           </nav>
           {section === "notices" && <NoticeAndMatchTools />}
           {section === "registrations" && <RegistryTools />}
-          {section === "concerns" && <Listings kind="concerns" revision={revision}>{(flag) =>
-            <ConcernReview key={flag.id} flag={flag} onChange={() => setRevision(revision + 1)} />
-          }</Listings>}
+          {section === "concerns" && (
+            <section className="stewardship-concerns" aria-labelledby="private-concerns-heading">
+              <h2 id="private-concerns-heading">Private product concerns</h2>
+              <Listings kind="concerns">{(flag) => <ConcernReviewCard key={flag.id} flag={flag} />}</Listings>
+            </section>
+          )}
           {section === "partners" && <PartnerTools />}
         </div>
       )}

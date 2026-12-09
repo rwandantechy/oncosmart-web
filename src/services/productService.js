@@ -28,7 +28,7 @@ export const withdrawNotice = (id, reason) => write(`${notice(id)}/withdraw`, "P
 export const recentPublicationHistory = () => request(`${admin}/publication/history`);
 export const publicationHistory = (id) => request(`${notice(id)}/history`);
 export const reviewConcern = (reference, body) => write(concern(reference), "PATCH", body);
-export const concernPhoto = (reference, index) => requestFile(`${concern(reference)}/photos/${index}`);
+export const concernPhoto = (reference, index, signal) => requestFile(`${concern(reference)}/photos/${index}`, { signal });
 export const saveAgreement = (id, body) => id
   ? write(`${admin}/partners/${encodeURIComponent(id)}`, "PUT", body)
   : write(`${admin}/partners`, "POST", body);

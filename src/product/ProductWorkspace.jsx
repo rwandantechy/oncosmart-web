@@ -15,12 +15,7 @@ const registrationFields = [
   ...identity, ["country", "Market"], ["registration_number", "Registration number"],
   ["registry_url", "Official registry URL", "url"], ["checked_on", "Registry checked on", "date"],
 ];
-const agreementFields = [
-  ["organisation", "Partner organisation"], ["agreement_reference", "Agreement reference"],
-  ["data_owner", "Data owner"], ["country", "Market"], ["signed_on", "Date signed", "date", false],
-  ["ends_on", "End date", "date", false],
-];
-const sections = { notices: "Alert publication", registrations: "Market registrations", concerns: "Private concerns", partners: "Partner agreements" };
+const sections = { notices: "Alert publication", registrations: "Market registrations", concerns: "Private concerns" };
 
 function Fields({ fields, values = {}, readOnly = [] }) {
   return <div className="product-fields">{fields.map(([key, label, type = "text", required = true]) => (
@@ -217,16 +212,15 @@ function RegistryTools() {
   const action = useAction();
   const [editing, setEditing] = useState(null);
   const [revision, setRevision] = useState(0);
-  const [agreements, setAgreements] = useState([]);
-  useEffect(() => {
-    let current = true;
-    api.list("partners").then((records) => { if (current) setAgreements(records); }).catch(() => {});
-    return () => { current = false; };
-  }, []);
   async function save(event) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    if (await action.run(() => api.saveRegistration({ ...valuesFor(form, registrationFields), active: form.has("active"), agreement_id: form.get("agreement_id") || null }), "Registry evidence saved.")) {
+    const registration = {
+      ...valuesFor(form, registrationFields),
+      active: form.has("active"),
+      agreement_id: editing?.agreement_id || null,
+    };
+    if (await action.run(() => api.saveRegistration(registration), "Registry evidence saved.")) {
       setRevision(revision + 1);
       setEditing(null);
     }
@@ -236,12 +230,6 @@ function RegistryTools() {
       <h2>Record official registry evidence</h2>
       <form className="product-form" onSubmit={save} key={editing?.id || revision}>
         <Fields fields={registrationFields} values={editing || {}} readOnly={editing ? ["country", "registration_number"] : []} />
-        <label>Partner agreement (optional)<select name="agreement_id" defaultValue={editing?.agreement_id || ""}>
-          <option value="">Independent registry evidence</option>
-          {editing?.agreement_id && !agreements.some((entry) => entry.id === editing.agreement_id) &&
-            <option value={editing.agreement_id}>Current agreement</option>}
-          {agreements.map((entry) => <option key={entry.id} value={entry.id}>{entry.organisation} · {entry.agreement_reference}</option>)}
-        </select></label>
         <label className="product-check"><input type="checkbox" name="active" defaultChecked={editing?.active ?? true} />Active registration</label>
         <div className="card-actions">
           <button className="secondary-button" disabled={action.busy}>Save registration</button>
@@ -253,52 +241,6 @@ function RegistryTools() {
         <div key={row.id} className="card-actions">
           <span>{row.brand} · {row.country} · {row.registration_number} · {row.active ? "Active" : "Inactive"}</span>
           <a href={row.registry_url} target="_blank" rel="noreferrer">Registry source</a>
-          <button className="secondary-button" onClick={() => setEditing(row)}>Edit</button>
-        </div>
-      )}</Listings>
-    </div>
-  );
-}
-
-function PartnerTools() {
-  const action = useAction();
-  const [editing, setEditing] = useState(null);
-  const [revision, setRevision] = useState(0);
-  async function save(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const fields = valuesFor(form, agreementFields);
-    if (await action.run(() => api.saveAgreement(editing?.id, {
-      ...fields, signed_on: fields.signed_on || null, ends_on: fields.ends_on || null,
-      status: form.get("status"), permitted_use: form.get("permitted_use"),
-      allow_public_matches: form.has("allow_public_matches"),
-    }), "Partner agreement saved.")) {
-      setEditing(null);
-      setRevision(revision + 1);
-    }
-  }
-  return (
-    <div className="card product-stack">
-      <h2>Record partner agreements</h2>
-      <form className="product-form" onSubmit={save} key={editing?.id || revision}>
-        <Fields fields={agreementFields} values={editing || {}} />
-        <label>Permitted use<textarea name="permitted_use" required maxLength={1800} defaultValue={editing?.permitted_use} /></label>
-        <label className="product-check">
-          <input type="checkbox" name="allow_public_matches" defaultChecked={editing?.allow_public_matches || false} />
-          Agreement permits verified registry matches to appear publicly
-        </label>
-        <label>Status<select name="status" defaultValue={editing?.status || "draft"}>
-          <option value="draft">Draft</option><option value="active">Active</option><option value="ended">Ended</option>
-        </select></label>
-        <div className="card-actions">
-          <button className="secondary-button" disabled={action.busy}>Save agreement</button>
-          {editing && <button type="button" className="secondary-button" onClick={() => setEditing(null)}>Add another</button>}
-        </div>
-      </form>
-      <Feedback action={action} />
-      <Listings kind="partners" revision={revision}>{(row) => (
-        <div key={row.id} className="card-actions">
-          <span>{row.organisation} · {row.agreement_reference} · {row.data_owner} · {row.status}</span>
           <button className="secondary-button" onClick={() => setEditing(row)}>Edit</button>
         </div>
       )}</Listings>
@@ -327,7 +269,6 @@ export default function ProductWorkspace() {
               <Listings kind="concerns">{(flag) => <ConcernReviewCard key={flag.id} flag={flag} />}</Listings>
             </section>
           )}
-          {section === "partners" && <PartnerTools />}
         </div>
       )}
     </AdminLayout>

@@ -6,11 +6,9 @@ export default function ReviewActions({
   onReject,
   onClose,
   showClose = false,
-  note,
 }) {
   return (
     <div className="review-actions">
-      {note ? <p className="review-match-note">{note}</p> : null}
       <div className="review-actions-row">
         <button
           type="button"

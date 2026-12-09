@@ -3184,12 +3184,6 @@ a {
   border-color: var(--color-border-control);
   color: var(--color-text-action);
 }
-.review-match-note {
-  color: var(--color-text-detail);
-  font-size: 0.74rem;
-  line-height: 1.45;
-  margin: 0;
-}
 .review-page .research-filters {
   margin-bottom: 1rem;
 }
@@ -3350,11 +3344,6 @@ a {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
-}
-.detail-actions-top {
-  border-bottom: 1px solid var(--color-border-detail);
-  margin: 0 0 1rem;
-  padding-bottom: 1rem;
 }
 .primary-source-link {
   align-items: center;

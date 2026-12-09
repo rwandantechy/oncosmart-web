@@ -6,7 +6,7 @@ export const REVIEW = {
   compactLabel: "Review",
   warning: {
     strong: "Needs a closer look",
-    text: "These notices passed the oncology product match but failed automatic quality checks. Approve only when the record looks complete and clinically relevant.",
+    text: "Open each notice to see the catalog match and source evidence before deciding whether to publish it.",
     linkLabel: "About these records",
     href: ANCHORS.dataScope,
   },
@@ -27,7 +27,7 @@ export const REVIEW = {
   },
   empty: {
     title: "Nothing waiting",
-    body: "New notices that fail automatic checks will appear here after the next collection run.",
+    body: "New notices awaiting approval will appear here after collection.",
   },
   emptyFiltered: {
     title: "No matches",
@@ -66,8 +66,17 @@ export const REVIEW = {
   detailEyebrow: "Notice under review",
   issuesHeading: "Needs attention",
   editHeading: "Correct notice fields",
-  matchNote:
-    "Matched product names come from the official NCI A–Z cancer-drug list. Confirm the original regulator text still describes that medicine.",
+  evidence: {
+    heading: "Oncology review evidence",
+    match: (ingredients, label) =>
+      `Matched ${ingredients.length === 1 ? "INN" : "INNs"}: ${ingredients.join(", ")}. The saved product name matches “${label}” in the current catalog.`,
+    missingMatch: "No INN match could be reproduced from the saved product name.",
+    unverified: "Product-level oncology relevance unverified.",
+    instructions:
+      "Check the regulator’s product details and confirm that the specific product fits the collection’s scope before approving.",
+    recallNumber: (number) => `FDA recall ${number}`,
+    fdaFallback: "Open FDA enforcement data (JSON)",
+  },
   overviewLinkLabel: "Open notice review",
   overviewNote: (total) =>
     `${total} notice${total === 1 ? "" : "s"} waiting for review after the latest collection.`,
@@ -94,6 +103,6 @@ export const REVIEW = {
     id: "review-scope",
     title: "About these records",
     text:
-      "Only oncology-matched notices reach this queue. Edit fields if the match needs correction. Approved notices join the file this workspace reads. Rejected notices stay out of that file. Always check the original regulator notice before drawing conclusions.",
+      "Review the regulator notice and confirm that the recalled product fits the collection’s scope before approving it.",
   },
 };

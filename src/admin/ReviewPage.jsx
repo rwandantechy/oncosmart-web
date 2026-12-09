@@ -9,6 +9,7 @@ import { WORKSPACE_SECTIONS } from "../content/site";
 import RecordDetailDrawer from "./records/RecordDetailDrawer";
 import ReviewActions from "./review/ReviewActions";
 import ReviewEditForm from "./review/ReviewEditForm";
+import ReviewEvidence from "./review/ReviewEvidence";
 import ReviewFilters from "./review/ReviewFilters";
 import ReviewTable from "./review/ReviewTable";
 import useReviewQueue from "./review/useReviewQueue";
@@ -94,11 +95,11 @@ export default function ReviewPage() {
           issues={(selected.validation_errors || []).map((issue) => REVIEW.issueLabel(issue))}
           issuesHeading={REVIEW.issuesHeading}
           onClose={() => setSelected(null)}
+          reviewEvidence={<ReviewEvidence record={selected} />}
           actions={
             <>
               <ReviewActions
                 busy={Boolean(queue.busyId)}
-                note={REVIEW.matchNote}
                 showClose
                 onApprove={() => runAction(queue.approve, selected.record_id)}
                 onReject={() => runAction(queue.reject, selected.record_id)}

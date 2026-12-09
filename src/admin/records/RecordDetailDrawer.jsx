@@ -19,6 +19,7 @@ export default function RecordDetailDrawer({
   eyebrow = DETAIL_COPY.eyebrow,
   issues,
   issuesHeading,
+  reviewEvidence,
   actions,
 }) {
   return (
@@ -66,7 +67,7 @@ export default function RecordDetailDrawer({
                 </ul>
               </div>
             ) : null}
-            {actions ? <div className="detail-actions detail-actions-top">{actions}</div> : null}
+            {reviewEvidence}
             <div className="detail-grid">
               {RECORD_DETAIL_FIELDS.map((field) => (
                 <div className="detail-field" key={field.label}>
@@ -96,6 +97,7 @@ export default function RecordDetailDrawer({
                 </button>
               ) : null}
             </div>
+            {actions ? <div className="detail-actions">{actions}</div> : null}
           </>
         )}
       </aside>

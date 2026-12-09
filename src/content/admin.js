@@ -103,7 +103,7 @@ export const ASSISTANT = {
   icon: "assistant",
   warning: {
     strong: "Imported notices",
-    text: "I only answer from notices already on file — not live monitoring.",
+    text: "Ask about published notices or, with admin access, the pending review queue.",
     linkLabel: "About these records",
     href: ANCHORS.assistantScope,
   },
@@ -123,14 +123,18 @@ export const ASSISTANT = {
   },
   welcome: {
     greeting: "What would you like to know?",
-    intro:
-      "Ask in plain language. I’ll answer from the medicine notices in this workspace and say when something is outside what’s on file.",
+    intro: "Ask about a medicine notice, missing evidence, or the steps needed to review it.",
     startersLabel: "Or start with one of these",
   },
   suggestions: [
     "What’s the latest notice on file?",
     "Which regulators show up most often?",
     "Which countries are named in these notices?",
+  ],
+  reviewSuggestions: [
+    "Summarize this notice and why it was flagged for review.",
+    "What product or source details should I verify before publishing?",
+    "What evidence is missing from this notice?",
   ],
   fallbackSuggestions: [
     "Which products appear most often?",

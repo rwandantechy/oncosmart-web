@@ -40,6 +40,16 @@ export default function ChatExchange({ question, answer, busy, onEdit, onRemove,
             <span>{ASSISTANT.answer.groundedNote}</span>
           </div>
           <AnswerCopy text={answer.answer} />
+          {answer.source_links?.length > 0 && (
+            <details className="answer-meta">
+              <summary>Regulator records available for this answer</summary>
+              <ul className="answer-meta-list">
+                {answer.source_links.map(({ title, status, url }, index) => (
+                  <li key={`${url}-${index}`}><a href={url} target="_blank" rel="noreferrer">{title}</a> · {status}</li>
+                ))}
+              </ul>
+            </details>
+          )}
           {answer.evidence_used?.length > 0 ? (
             <div className="answer-meta">
               <b>{ASSISTANT.answer.evidenceLabel}</b>

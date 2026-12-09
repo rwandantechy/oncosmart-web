@@ -6,6 +6,7 @@ import ChatExchange from "./ChatExchange";
 
 export default function AssistantThread({
   messages,
+  suggestions,
   loading,
   onSuggestion,
   onEdit,
@@ -19,7 +20,7 @@ export default function AssistantThread({
 
   return (
     <div className="assistant-thread" aria-live="polite">
-      {!messages.length && !loading ? <AssistantWelcome onSelect={onSuggestion} /> : null}
+      {!messages.length && !loading ? <AssistantWelcome suggestions={suggestions} onSelect={onSuggestion} /> : null}
 
       {messages.map((message) => (
         <ChatExchange

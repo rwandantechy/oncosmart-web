@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ASSISTANT } from "../../content/admin";
 import useAsyncData from "../../hooks/useAsyncData";
 import { askResearchQuestion } from "../../services/researchService";
@@ -6,13 +6,15 @@ import { HEALTH_FALLBACK, getHealth } from "../../services/statusService";
 
 const HEALTH_OPTIONS = { fallbackData: HEALTH_FALLBACK };
 
-export default function useResearchAssistant() {
+export default function useResearchAssistant(reviewRecordId) {
   const { data: health } = useAsyncData(getHealth, HEALTH_OPTIONS);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const nextId = useRef(1);
   const pending = useRef(null);
+
+  useEffect(() => () => pending.current?.abort(), []);
 
   const stop = useCallback(() => {
     pending.current?.abort();
@@ -28,22 +30,30 @@ export default function useResearchAssistant() {
     setLoading(true);
     setQuestion("");
     try {
-      const answer = await askResearchQuestion(submitted, { signal: controller.signal });
+      const answer = await askResearchQuestion(submitted, { signal: controller.signal, reviewRecordId });
+      if (controller.signal.aborted) return;
       setMessages((current) => [
         ...current,
         { id: String(nextId.current++), question: submitted, answer },
       ]);
     } catch (error) {
-      if (error.name === "AbortError") return;
+      if (controller.signal.aborted) return;
+      const answer = reviewRecordId && error.status === 404 ? {
+        ...ASSISTANT.unreachableAnswer,
+        answer: "This notice is no longer pending. Return to Notice review to choose another draft.",
+        limitations: [],
+      } : ASSISTANT.unreachableAnswer;
       setMessages((current) => [
         ...current,
-        { id: String(nextId.current++), question: submitted, answer: ASSISTANT.unreachableAnswer },
+        { id: String(nextId.current++), question: submitted, answer },
       ]);
     } finally {
-      if (pending.current === controller) pending.current = null;
-      setLoading(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        setLoading(false);
+      }
     }
-  }, []);
+  }, [reviewRecordId]);
 
   const ask = useCallback(
     (event) => {

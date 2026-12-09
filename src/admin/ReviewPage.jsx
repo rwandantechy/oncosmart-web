@@ -4,6 +4,7 @@ import DataScopeNote from "../components/layout/DataScopeNote";
 import EmptyState from "../components/ui/EmptyState";
 import ErrorBanner from "../components/ui/ErrorBanner";
 import IconButton from "../components/ui/IconButton";
+import { ROUTES } from "../config/routes";
 import { REVIEW } from "../content/review";
 import { WORKSPACE_SECTIONS } from "../content/site";
 import RecordDetailDrawer from "./records/RecordDetailDrawer";
@@ -105,6 +106,9 @@ export default function ReviewPage() {
           actions={
             <>
               <ErrorBanner message={queue.error} />
+              <a className="secondary-button" href={`${ROUTES.adminAssistant}?${new URLSearchParams({ review: selected.record_id })}`}>
+                Ask about this notice
+              </a>
               <details className="review-edit-disclosure">
                 <summary>{REVIEW.editHeading}</summary>
                 <ReviewEditForm record={selected} busy={Boolean(queue.busyId)} onSave={saveEdits} onDirtyChange={setDirty} />

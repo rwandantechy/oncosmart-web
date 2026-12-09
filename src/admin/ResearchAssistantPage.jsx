@@ -1,5 +1,6 @@
 import AdminLayout from "../components/layout/AdminLayout";
 import DataScopeNote from "../components/layout/DataScopeNote";
+import { ROUTES } from "../config/routes";
 import { ASSISTANT } from "../content/admin";
 import { WORKSPACE_SECTIONS } from "../content/site";
 import AssistantComposer from "./assistant/AssistantComposer";
@@ -7,6 +8,7 @@ import AssistantThread from "./assistant/AssistantThread";
 import useResearchAssistant from "./assistant/useResearchAssistant";
 
 export default function ResearchAssistantPage() {
+  const reviewRecordId = new URLSearchParams(window.location.search).get("review");
   const {
     health,
     question,
@@ -20,7 +22,7 @@ export default function ResearchAssistantPage() {
     remove,
     edit,
     stop,
-  } = useResearchAssistant();
+  } = useResearchAssistant(reviewRecordId);
   const aiReady = Boolean(health?.ai_available);
 
   const statusLabel = health
@@ -39,7 +41,12 @@ export default function ResearchAssistantPage() {
       active={WORKSPACE_SECTIONS.assistant}
       icon={ASSISTANT.icon}
       title={ASSISTANT.title}
-      warning={ASSISTANT.warning}
+      warning={reviewRecordId ? {
+        strong: "Selected notice",
+        text: "Questions on this page include the pending notice you opened from the review queue.",
+        linkLabel: "Back to notice review",
+        href: ROUTES.adminReview,
+      } : ASSISTANT.warning}
     >
       <section className="assistant-page" aria-label={ASSISTANT.title}>
         <div className="assistant-shell">
@@ -61,6 +68,7 @@ export default function ResearchAssistantPage() {
           </div>
 
           <AssistantThread
+            suggestions={reviewRecordId ? ASSISTANT.reviewSuggestions : ASSISTANT.suggestions}
             messages={messages}
             loading={loading}
             onSuggestion={askText}

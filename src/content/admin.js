@@ -1,49 +1,9 @@
-import { ANCHORS, ANCHOR_IDS, ROUTES } from "../config/routes";
+import { ANCHORS, ANCHOR_IDS } from "../config/routes";
 import { TIMELINE_MONTHS_VISIBLE } from "../config/ui";
 
 export const OVERVIEW = {
-  title: "Research overview",
+  title: "Workspace overview",
   icon: "overview",
-  warning: {
-    strong: "Imported notices",
-    text: "This workspace describes imported records, not live safety monitoring.",
-    linkLabel: "About these records",
-    href: ANCHORS.dataScope,
-  },
-  loadError: "These records could not be loaded. Please try again shortly.",
-  command: {
-    regionLabel: "Workspace data status",
-    collection: "Last collection",
-    imported: "Last import",
-    publication: "Latest publication",
-    coverage: "Publication coverage",
-    status: "File status",
-    historicalValue: "Historical",
-    pendingNote: "Awaiting validation",
-    downloadLabel: "Download CSV",
-    downloadingLabel: "Preparing…",
-    downloadedLabel: "Downloaded",
-    downloadRetryLabel: "Retry download",
-    downloadError: "The records could not be downloaded.",
-    reviewOpen: "Open review queue",
-    reviewClear: "Review queue clear",
-    drillHint: "Select a chart value to filter published notices below.",
-  },
-  metrics: {
-    regionLabel: "Key figures",
-    cards: [
-      { key: "total", label: "Total notices", note: "on file" },
-      { key: "regulators", label: "Regulators", note: "reporting agencies" },
-      { key: "countries", label: "Countries", note: "named in records" },
-    ],
-    pendingReview: { label: "Awaiting review", note: "need a decision" },
-    incomplete: { label: "Field gaps", note: "lowest completeness" },
-    status: {
-      label: "Data status",
-      historicalValue: "Historical",
-      pendingNote: "Awaiting validation",
-    },
-  },
   timeline: {
     eyebrow: "Activity",
     title: "Notices by month",
@@ -80,32 +40,20 @@ export const OVERVIEW = {
     title: "Most frequent",
     note: "Click a product to filter published notices",
   },
-  reviewRail: {
-    eyebrow: "Queue",
-    title: "Notice review",
-    empty: "Nothing waiting for review.",
-    cta: "Open review",
-    count: (total) => `${total} waiting`,
-  },
   scope: {
     id: ANCHOR_IDS.dataScope,
     title: "How to read these notices",
     text:
-      "Totals cover every imported notice on file. Charts use publication dates. Collection and import dates show when records were added here, not when a medicine was used.",
+      "This dashboard describes the notices on file. Publication dates come from the notices. Collection and import dates show when records were added.",
   },
-  footnote: (collection, imported, publication) =>
-    `Last collection: ${collection} · Last import: ${imported} · Latest publication: ${publication}`,
 };
 
 export const RECORDS_REVIEW = {
-  eyebrow: "Records",
   title: "Published notices",
-  searchAllLabel: "Search all notices",
-  searchAllHref: ROUTES.home,
   filters: {
-    regionLabel: "Filter research records",
+    regionLabel: "Filter published notices",
     search: { label: "Find a product or issue", placeholder: "e.g. Herceptin or counterfeit" },
-    country: { label: "Country value", anyOption: "All countries" },
+    country: { label: "Notice country", anyOption: "All countries" },
     regulator: { label: "Reporting regulator", anyOption: "All regulators" },
     from: { label: "Published from" },
     to: { label: "Published to" },
@@ -115,9 +63,8 @@ export const RECORDS_REVIEW = {
   recordCount: (total, filtered) =>
     `${total} record${total === 1 ? "" : "s"} match${filtered ? " these filters" : ""}.`,
   pageRange: (first, last, total) => `${first}–${last} of ${total}`,
-  tableHeadings: ["Publication", "Product", "Country value", "Reporting regulator"],
+  tableHeadings: ["Product and reason", "Regulator and country", "Published"],
   missingReason: "Reason not provided",
-  reviewLabel: "Review",
   emptyLabel: "No records match these filters.",
   pagination: {
     regionLabel: "Record pages",

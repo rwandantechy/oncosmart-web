@@ -1,10 +1,9 @@
 import { forwardRef, useImperativeHandle, useRef } from "react";
-import Icon from "../components/Icon";
 import Pagination from "../components/ui/Pagination";
 import { RECORDS_REVIEW } from "../content/admin";
 import { uniqueValues } from "../utils/text";
-import Surface from "./overview/Surface";
 import RecordDetailDrawer from "./records/RecordDetailDrawer";
+import RecordsExport from "./records/RecordsExport";
 import RecordsFilters from "./records/RecordsFilters";
 import RecordsTable from "./records/RecordsTable";
 import useRecordsReview from "./records/useRecordsReview";
@@ -18,29 +17,19 @@ const RecordsReview = forwardRef(function RecordsReview({ sources, onError }, re
     () => ({
       applyFilters(patch) {
         review.applyFilters(patch);
-        shellRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        shellRef.current?.focus();
       },
     }),
     [review.applyFilters],
   );
 
-  const searchAllLink = (
-    <a
-      className="inline-flex items-center gap-1 text-[0.78rem] font-semibold text-blue no-underline hover:text-blue-hover"
-      href={RECORDS_REVIEW.searchAllHref}
-    >
-      {RECORDS_REVIEW.searchAllLabel} <Icon name="arrowRight" />
-    </a>
-  );
-
   return (
-    <div ref={shellRef} className="bg-white">
-      <Surface
-        eyebrow={RECORDS_REVIEW.eyebrow}
-        title={RECORDS_REVIEW.title}
-        action={searchAllLink}
-        bodyClassName="space-y-3"
-      >
+    <section className="dashboard-records" aria-labelledby="dashboard-records-title">
+      <header className="dashboard-records-header">
+        <h2 ref={shellRef} id="dashboard-records-title" tabIndex={-1}>{RECORDS_REVIEW.title}</h2>
+        <RecordsExport />
+      </header>
+      <div className="dashboard-records-body">
         <RecordsFilters
           filters={review.filters}
           countries={uniqueValues(sources, "country_in_source_record")}
@@ -72,7 +61,7 @@ const RecordsReview = forwardRef(function RecordsReview({ sources, onError }, re
           onChange={review.setPage}
           labels={RECORDS_REVIEW.pagination}
         />
-      </Surface>
+      </div>
       {review.selectedRecord ? (
         <RecordDetailDrawer
           record={review.selectedRecord}
@@ -80,7 +69,7 @@ const RecordsReview = forwardRef(function RecordsReview({ sources, onError }, re
           onClose={review.closeRecord}
         />
       ) : null}
-    </div>
+    </section>
   );
 });
 

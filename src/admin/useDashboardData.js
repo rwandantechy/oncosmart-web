@@ -1,49 +1,29 @@
 import { useCallback } from "react";
-import { OVERVIEW } from "../content/admin";
 import useAsyncData from "../hooks/useAsyncData";
-import {
-  getCompleteness,
-  getResearch,
-  getSources,
-  getSummary,
-  getTimeline,
-} from "../services/insightsService";
+import { getSources, getSummary } from "../services/insightsService";
 import { listPending } from "../services/reviewService";
 import { getDataset } from "../services/statusService";
 
-const EMPTY_DASHBOARD = {
-  summary: null,
-  dataset: null,
-  sources: [],
-  timeline: { items: [] },
-  completeness: [],
-  research: null,
-  pendingReview: 0,
+const OPTIONS = {
+  initialData: { summary: null, dataset: null, sources: [], pendingReview: null },
 };
 
-const DASHBOARD_OPTIONS = { initialData: EMPTY_DASHBOARD, errorMessage: OVERVIEW.loadError };
-
-function loadDashboard(canReview) {
-  return Promise.all([
+async function loadDashboard(canReview) {
+  const [summary, dataset, sources, pending] = await Promise.allSettled([
     getSummary(),
     getDataset(),
     getSources(),
-    getTimeline(),
-    getCompleteness(),
-    getResearch(),
-    canReview ? listPending().catch(() => ({ total: 0 })) : null,
-  ]).then(([summary, dataset, sources, timeline, completeness, research, pending]) => ({
-    summary,
-    dataset,
-    sources,
-    timeline,
-    completeness,
-    research,
-    pendingReview: pending?.total || 0,
-  }));
+    canReview ? listPending() : null,
+  ]);
+  return {
+    summary: summary.value ?? null,
+    dataset: dataset.value ?? null,
+    sources: sources.value ?? [],
+    pendingReview: pending.value?.total ?? null,
+  };
 }
 
 export default function useDashboardData(canReview) {
   const load = useCallback(() => loadDashboard(canReview), [canReview]);
-  return useAsyncData(load, DASHBOARD_OPTIONS);
+  return useAsyncData(load, OPTIONS);
 }

@@ -15,7 +15,7 @@ const registrationFields = [
   ...identity, ["country", "Market"], ["registration_number", "Registration number"],
   ["registry_url", "Official registry URL", "url"], ["checked_on", "Registry checked on", "date"],
 ];
-const sections = { notices: "Alert publication", registrations: "Market registrations", concerns: "Private concerns" };
+const sections = { concerns: "Private concerns", notices: "Published notices" };
 
 function Fields({ fields, values = {}, readOnly = [] }) {
   return <div className="product-fields">{fields.map(([key, label, type = "text", required = true]) => (
@@ -45,6 +45,18 @@ function useAction() {
 
 function Feedback({ action }) {
   return action.message ? <p role={action.error ? "alert" : "status"}>{action.message}</p> : null;
+}
+
+function ProductDisclosure({ title, children }) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <details className="card product-stack" onToggle={(event) => {
+      if (event.currentTarget.open) setOpened(true);
+    }}>
+      <summary>{title}</summary>
+      {opened && children}
+    </details>
+  );
 }
 
 function Listings({ kind, revision, children }) {
@@ -127,10 +139,9 @@ function NoticeAndMatchTools() {
   return (
     <div className="product-stack">
       <section className="card product-stack">
-        <h2>Review published notices</h2>
-        <p>Check source coverage and collection status in <a href={ROUTES.adminCollection}>Collection tools</a>. Review new drafts in <a href={ROUTES.adminReview}>Notice review</a>.</p>
+        <h2>Find a published notice</h2>
         <form className="product-form" onSubmit={search}>
-          <label>Search published notices<input name="search" required /></label>
+          <label>Product or issue<input name="search" type="search" required /></label>
           <div><button className="secondary-button" disabled={action.busy}>Search notices</button></div>
         </form>
         {searched && notices.length === 0 && <p>No published notices match this search.</p>}
@@ -161,8 +172,8 @@ function NoticeAndMatchTools() {
           </>
         )}
       </section>
-      <section className="card product-stack">
-        <h2>Recent publication changes</h2>
+      <details className="card product-stack">
+        <summary>Recent publication changes</summary>
         <div><button type="button" className="secondary-button" disabled={action.busy}
           onClick={async () => setRecent(await action.run(api.recentPublicationHistory))}>Load publication history</button></div>
         {recent && (recent.length ? <ul>{recent.map((item) => (
@@ -170,10 +181,9 @@ function NoticeAndMatchTools() {
             {" · "}{item.last_event.at.slice(0, 10)}{item.last_event.reason ? ` · ${item.last_event.reason}` : ""}
           </li>
         ))}</ul> : <p>No publication changes have been recorded.</p>)}
-      </section>
+      </details>
       {selected && (
-        <section className="card product-stack" key={selected.record_id}>
-          <h2>Confirm a cross-market match</h2>
+        <ProductDisclosure title="Confirm a cross-market match" key={selected.record_id}>
           <p>Copy the product details confirmed by the original notice and supporting evidence. They must agree with the active registry record.</p>
           <form className="product-form" onSubmit={confirm}>
             <Listings kind="registrations" revision={revision}>{(row) => row.active && (
@@ -190,10 +200,9 @@ function NoticeAndMatchTools() {
             </label>
             <div><button className="secondary-button" disabled={action.busy}>Confirm and publish match</button></div>
           </form>
-        </section>
+        </ProductDisclosure>
       )}
-      <section className="card product-stack">
-        <h2>Registration matches</h2>
+      <ProductDisclosure title="Registration matches">
         <Listings kind="matches" revision={revision}>{(match) => (
           <div key={match.id}>
             <p>{match.active ? "Confirmed" : "Withdrawn"} · <a href={match.evidence_url} target="_blank" rel="noreferrer">Match evidence</a></p>
@@ -203,7 +212,7 @@ function NoticeAndMatchTools() {
             }}>Withdraw match</button>}
           </div>
         )}</Listings>
-      </section>
+      </ProductDisclosure>
     </div>
   );
 }
@@ -226,7 +235,7 @@ function RegistryTools() {
     }
   }
   return (
-    <div className="card product-stack">
+    <div className="product-stack">
       <h2>Record official registry evidence</h2>
       <form className="product-form" onSubmit={save} key={editing?.id || revision}>
         <Fields fields={registrationFields} values={editing || {}} readOnly={editing ? ["country", "registration_number"] : []} />
@@ -250,7 +259,7 @@ function RegistryTools() {
 
 export default function ProductWorkspace() {
   const isAdmin = useSessionUser()?.role === ADMIN_ROLE;
-  const [section, setSection] = useState("notices");
+  const [section, setSection] = useState("concerns");
 
   return (
     <AdminLayout active={WORKSPACE_SECTIONS.product} icon="review" title="Product stewardship">
@@ -261,8 +270,10 @@ export default function ProductWorkspace() {
               <button key={key} type="button" className="secondary-button" aria-pressed={section === key} onClick={() => setSection(key)}>{label}</button>
             ))}
           </nav>
-          {section === "notices" && <NoticeAndMatchTools />}
-          {section === "registrations" && <RegistryTools />}
+          {section === "notices" && <>
+            <NoticeAndMatchTools />
+            <ProductDisclosure title="Market registrations"><RegistryTools /></ProductDisclosure>
+          </>}
           {section === "concerns" && (
             <section className="stewardship-concerns" aria-labelledby="private-concerns-heading">
               <h2 id="private-concerns-heading">Private product concerns</h2>

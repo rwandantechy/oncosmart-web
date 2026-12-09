@@ -59,6 +59,7 @@ const ICON_PATHS = {
       <path d="M10 14 19 5" />
     </>
   ),
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   close: (
     <>
       <path d="M6 6 18 18" />

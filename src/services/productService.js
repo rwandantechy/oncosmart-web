@@ -6,6 +6,8 @@ const concern = (reference) => `${admin}/concerns/${encodeURIComponent(reference
 const write = (path, method, body) => request(path, { method, body });
 
 export const coverage = (signal) => request("/api/coverage", { signal });
+export const marketResources = (signal) => request("/api/market-resources", { signal, anonymous: true });
+export const getCountryCatalog = () => request("/api/countries", { anonymous: true });
 export const marketMatches = (id, signal) =>
   request(`/api/alerts/${encodeURIComponent(id)}/registrations`, { signal });
 export const submitConcern = (body) => request("/api/concerns", { method: "POST", body, anonymous: true });

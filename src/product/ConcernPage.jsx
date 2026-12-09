@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import SiteFooter from "../components/layout/SiteFooter";
 import SiteHeader from "../components/layout/SiteHeader";
 import { MAIN_CONTENT_ID } from "../content/states";
+import useCountryCatalog from "../hooks/useCountryCatalog";
 import { downloadMedWatchForm, saveReporter, submitConcern } from "../services/productService";
 import { saveFile } from "../utils/download";
 
-const countries = ["United States", "United Kingdom", "Canada", "Ghana", "Nigeria"];
 const preferences = {
   flag_follow_up: "Contact me about this flag",
   product_alerts: "Send me product alerts",
@@ -143,6 +143,7 @@ function Handoff({ saved, country, onStartOver }) {
 }
 
 export default function ConcernPage() {
+  const countries = useCountryCatalog();
   const requestId = useRef(null);
   const [saved, setSaved] = useState(null);
   const [country, setCountry] = useState("");
@@ -200,8 +201,9 @@ export default function ConcernPage() {
                 <legend>Product and pack</legend>
                 <div className="product-fields">
                   <Field label="Product name as shown on the pack" name="product_name" required />
-                  <Field label="Country where you found it" name="country" list="report-countries" required />
-                  <datalist id="report-countries">{countries.map((item) => <option key={item} value={item} />)}</datalist>
+                  <Field label="Country where you found it" name="country" list="report-countries"
+                    placeholder="Type or choose a country" required />
+                  <datalist id="report-countries">{countries.map(({ code, name }) => <option key={code} value={name} />)}</datalist>
                   <Field label="Batch or lot number (optional)" name="batch" />
                   <Field label="Expiry as shown on the pack (optional)" name="expiry" />
                 </div>

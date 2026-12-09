@@ -54,7 +54,39 @@
   background: var(--color-submit-hover);
 }
 .notice-filters { margin-top: 0.65rem; }
-.notice-filters summary, .notice-pack-details summary, .review-edit-disclosure summary {
+.local-medicine-resources { border-top: 1px solid var(--color-border-detail); }
+.local-medicine-resources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  list-style: none;
+}
+.local-medicine-resources a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-size: 0.88rem;
+}
+.local-market-field {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 24rem;
+  margin-block: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.local-market-field select {
+  min-height: 44px;
+  appearance: auto;
+  background: white;
+  border: 1px solid var(--color-border-control);
+  border-radius: 0.35rem;
+  padding: 0.45rem 0.55rem;
+  font-weight: 400;
+}
+.notice-filters summary, .local-medicine-resources summary, .notice-pack-details summary, .review-edit-disclosure summary {
   cursor: pointer;
   width: fit-content;
   padding-block: 0.55rem;

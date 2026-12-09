@@ -7,6 +7,7 @@ import { ROUTES } from "../config/routes";
 import { PUBLIC_NOTICE_PAGE_SIZE, SKELETON_LINES } from "../config/ui";
 import { MAIN_CONTENT_ID } from "../content/states";
 import AlertCard from "./AlertCard";
+import LocalRegulatorFinder from "./LocalRegulatorFinder";
 import SearchForm from "./SearchForm";
 import useAlertSearch from "./useAlertSearch";
 
@@ -41,6 +42,7 @@ export default function SearchPage() {
           <p>Find recalls and safety notices from the regulators covered by EveryDoseMatters.</p>
           <SearchForm key={JSON.stringify(filters)} filters={filters} countries={countries}
             regulators={regulators} onApply={apply} />
+          <LocalRegulatorFinder />
         </section>
         <div className="notice-directory-grid">
           <section className="notice-results" aria-labelledby="notice-results-heading" aria-busy={loading}>

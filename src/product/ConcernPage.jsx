@@ -60,7 +60,7 @@ function OptionalProfile({ saved, country }) {
 
   return (
     <details className="card concern-profile">
-      <summary>Register an optional professional profile <Icon name="chevronDown" /></summary>
+      <summary>Add a professional profile (optional) <Icon name="chevronDown" /></summary>
       <form className="product-form" onSubmit={register}>
         <div className="product-fields">
           <Field label="Profession" name="profession" required />
@@ -123,6 +123,7 @@ function Handoff({ saved, country, onStartOver }) {
             <p>Reference <strong>{saved.reference}</strong></p>
           </div>
         </div>
+        <OptionalProfile saved={saved} country={country} />
         <p>To file an official report, submit the details to the reporting service below.</p>
         {saved.handoff.prefilled_form && (
           <>
@@ -142,7 +143,6 @@ function Handoff({ saved, country, onStartOver }) {
           <button type="button" className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy product details"}</button>
         </div>
       </section>
-      <OptionalProfile saved={saved} country={country} />
       <div><button type="button" className="secondary-button" onClick={onStartOver}>Flag another product</button></div>
     </>
   );

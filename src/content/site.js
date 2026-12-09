@@ -58,8 +58,8 @@ export const WORKSPACE_NAV_GROUPS = [
       },
       {
         id: WORKSPACE_SECTIONS.product,
-        label: "Product stewardship",
-        compactLabel: "Products",
+        label: "Product reports",
+        compactLabel: "Reports",
         href: ROUTES.adminProduct,
         icon: "review",
       },

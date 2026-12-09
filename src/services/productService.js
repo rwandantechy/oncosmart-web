@@ -1,7 +1,6 @@
 import { request, requestFile, withQuery } from "./httpClient";
 
 const admin = "/api/admin/product";
-const notice = (id) => `${admin}/alerts/${encodeURIComponent(id)}`;
 const concern = (reference) => `${admin}/concerns/${encodeURIComponent(reference)}`;
 const write = (path, method, body) => request(path, { method, body });
 
@@ -20,14 +19,6 @@ export const downloadMedWatchForm = (reference, receipt) =>
     defaultError: "The MedWatch PDF could not be prepared. Use the product summary or try again.",
   });
 
-export const list = (kind, offset = 0) => request(withQuery(`${admin}/${kind}`, { offset }));
-export const findNotices = (q) => request(withQuery("/api/alerts", { q, page_size: 20 }));
-export const saveRegistration = (body) => write(`${admin}/registrations`, "PUT", body);
-export const confirmMatch = (id, body) => write(`${notice(id)}/registrations`, "PUT", body);
-export const removeMatch = (id) => write(`${admin}/matches/${encodeURIComponent(id)}`, "DELETE");
-export const correctNotice = (id) => write(`${notice(id)}/correction`, "POST");
-export const withdrawNotice = (id, reason) => write(`${notice(id)}/withdraw`, "POST", { reason });
-export const recentPublicationHistory = () => request(`${admin}/publication/history`);
-export const publicationHistory = (id) => request(`${notice(id)}/history`);
+export const listConcerns = (offset = 0) => request(withQuery(`${admin}/concerns`, { offset }));
 export const reviewConcern = (reference, body) => write(concern(reference), "PATCH", body);
 export const concernPhoto = (reference, index, signal) => requestFile(`${concern(reference)}/photos/${index}`, { signal });

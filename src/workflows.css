@@ -456,18 +456,6 @@
   .workspace-mobile-more .side-link-narrow { display: none; }
 }
 
-.stewardship-nav {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-block: 0 0.35rem;
-}
-.stewardship-nav .secondary-button {
-  min-height: 44px;
-  border-color: var(--color-border-control);
-  border-radius: 0.4rem;
-}
-
 /* Workspace overview */
 .workspace-dashboard {
   display: grid;
@@ -668,8 +656,12 @@
 .stewardship-concerns {
   min-width: 0;
 }
-.stewardship-concerns > h2 {
-  margin: 0.1rem 0 0.8rem;
+.stewardship-concerns > header {
+  margin-bottom: 0.8rem;
+  justify-content: space-between;
+}
+.stewardship-concerns > header h2 {
+  margin: 0;
   font-size: 1.25rem;
   font-weight: 750;
   color: var(--color-heading);

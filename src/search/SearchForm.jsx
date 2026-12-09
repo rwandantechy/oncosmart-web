@@ -17,6 +17,7 @@ function FilterSelect({ name, label, options, value, onChange, format = (value) 
 
 export default function SearchForm({ filters, countries, regulators, onApply }) {
   const [draft, setDraft] = useState(filters);
+  const activeFilters = [filters.country, filters.regulator, filters.from, filters.to].filter(Boolean).length;
 
   function update(event) {
     const { name, value } = event.target;
@@ -30,22 +31,30 @@ export default function SearchForm({ filters, countries, regulators, onApply }) 
     }}>
       <label htmlFor="medicine">Medicine name or active ingredient</label>
       <div className="search-box">
-        <Icon name="search" />
-        <input id="medicine" name="q" type="search" value={draft.q} onChange={update}
-          placeholder="e.g. Herceptin or trastuzumab" maxLength={100} />
+        <div className="notice-search-input">
+          <Icon name="search" />
+          <input id="medicine" name="q" type="search" value={draft.q} onChange={update}
+            placeholder="e.g. Herceptin or trastuzumab" maxLength={100} />
+        </div>
         <button className="search-button" type="submit">Search notices</button>
       </div>
-      <details className="notice-filters" open={Object.entries(filters).some(([key, value]) => key !== "q" && value) || undefined}>
-        <summary>Filter by country, regulator or date</summary>
-        <div className="notice-filter-fields">
-          <FilterSelect name="country" label="Notice country" value={draft.country}
-            options={countries} onChange={update} />
-          <FilterSelect name="regulator" label="Regulator" value={draft.regulator}
-            options={regulators} onChange={update} format={regulatorLabel} />
-          <label>Published from<input type="date" name="from" value={draft.from} onChange={update} max={draft.to || undefined} /></label>
-          <label>Published through<input type="date" name="to" value={draft.to} onChange={update} min={draft.from || undefined} /></label>
+      <details className="notice-filters" open={activeFilters > 0 || undefined}>
+        <summary>
+          <span>Filter by country, regulator or date</span>
+          {activeFilters > 0 && <span className="active-filter-count">{activeFilters} active</span>}
+          <Icon name="chevronDown" />
+        </summary>
+        <div className="notice-filter-panel">
+          <div className="notice-filter-fields">
+            <FilterSelect name="country" label="Notice country" value={draft.country}
+              options={countries} onChange={update} />
+            <FilterSelect name="regulator" label="Regulator" value={draft.regulator}
+              options={regulators} onChange={update} format={regulatorLabel} />
+            <label>Published from<input type="date" name="from" value={draft.from} onChange={update} max={draft.to || undefined} /></label>
+            <label>Published through<input type="date" name="to" value={draft.to} onChange={update} min={draft.from || undefined} /></label>
+          </div>
+          <button className="secondary-button" type="submit">Apply filters</button>
         </div>
-        <button className="secondary-button" type="submit">Apply filters</button>
       </details>
     </form>
   );

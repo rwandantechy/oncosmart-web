@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Icon from "../components/Icon";
 import SiteFooter from "../components/layout/SiteFooter";
 import SiteHeader from "../components/layout/SiteHeader";
 import { MAIN_CONTENT_ID } from "../content/states";
@@ -58,8 +59,8 @@ function OptionalProfile({ saved, country }) {
   if (profileState === "saved") return <p role="status">Your profile and contact choices were saved.</p>;
 
   return (
-    <details className="card">
-      <summary>Register an optional professional profile</summary>
+    <details className="card concern-profile">
+      <summary>Register an optional professional profile <Icon name="chevronDown" /></summary>
       <form className="product-form" onSubmit={register}>
         <div className="product-fields">
           <Field label="Profession" name="profession" required />
@@ -114,9 +115,14 @@ function Handoff({ saved, country, onStartOver }) {
 
   return (
     <>
-      <section className="card product-stack" aria-labelledby="flag-saved">
-        <h2 id="flag-saved" ref={heading} tabIndex={-1}>Concern saved for private review</h2>
-        <p>Reference <strong>{saved.reference}</strong></p>
+      <section className="card product-stack concern-handoff" aria-labelledby="flag-saved">
+        <div className="concern-receipt">
+          <Icon name="check" />
+          <div>
+            <h2 id="flag-saved" ref={heading} tabIndex={-1}>Concern saved for private review</h2>
+            <p>Reference <strong>{saved.reference}</strong></p>
+          </div>
+        </div>
         <p>To file an official report, submit the details to the reporting service below.</p>
         {saved.handoff.prefilled_form && (
           <>
@@ -128,16 +134,16 @@ function Handoff({ saved, country, onStartOver }) {
           </>
         )}
         <p>For online filing, copy the product details and enter them in the official reporting service.</p>
-        <label>Product summary<textarea ref={summary} readOnly value={saved.handoff.summary} rows={7} /></label>
-        <div className="card-actions">
-          <button type="button" className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy product details"}</button>
+        <label>Product summary<textarea ref={summary} readOnly value={saved.handoff.summary} rows={5} /></label>
+        <div className="concern-actions">
           {saved.handoff.url
-            ? <a href={saved.handoff.url} target="_blank" rel="noreferrer">Open {saved.handoff.label}</a>
-            : <a href={saved.handoff.directory_url} target="_blank" rel="noreferrer">Find a national medicines authority</a>}
+            ? <a className="search-button" href={saved.handoff.url} target="_blank" rel="noreferrer">Open {saved.handoff.label}<Icon name="external" /></a>
+            : <a className="search-button" href={saved.handoff.directory_url} target="_blank" rel="noreferrer">Find a national medicines authority<Icon name="external" /></a>}
+          <button type="button" className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy product details"}</button>
         </div>
       </section>
       <OptionalProfile saved={saved} country={country} />
-      <button type="button" className="secondary-button" onClick={onStartOver}>Flag another product</button>
+      <div><button type="button" className="secondary-button" onClick={onStartOver}>Flag another product</button></div>
     </>
   );
 }
@@ -192,10 +198,19 @@ export default function ConcernPage() {
     <>
       <SiteHeader />
       <main id={MAIN_CONTENT_ID} className="container product-page product-stack concern-page">
-        <h1>Flag a product concern</h1>
+        <header className="concern-heading">
+          <h1>Flag a product concern</h1>
+          {!saved && <p className="concern-intro">Send a private product concern to EveryDoseMatters. You can continue to the official reporting service after saving. No account is needed.</p>}
+        </header>
         {saved ? <Handoff saved={saved} country={country} onStartOver={restart} /> : (
-          <>
-            <p className="concern-intro">Send a private product concern to EveryDoseMatters. You can continue to the official reporting service after saving. No account is needed.</p>
+          <div className="concern-layout">
+            <aside className="concern-guide" aria-label="Before you start">
+              <h2>Before you start</h2>
+              <ul>
+                <li>Keep the pack nearby for the product name, lot number, and expiry.</li>
+                <li>Photos should show only the product or packaging. Leave out patient information.</li>
+              </ul>
+            </aside>
             <form className="card product-form concern-form" onSubmit={submit} aria-busy={pending}>
               <fieldset disabled={pending}>
                 <legend>Product and pack</legend>
@@ -212,9 +227,9 @@ export default function ConcernPage() {
               <fieldset disabled={pending}>
                 <legend>What you noticed</legend>
                 <label>What looked wrong?<textarea name="observation" rows={4} maxLength={1800} required /></label>
-                <label>Product photos (optional)
-                  <input type="file" name="photos" accept={imageTypes.join(",")} multiple />
-                  <small>Up to two JPG, PNG or WebP photos, 1 MB each. Include only the product or packaging.</small>
+                <label className="concern-photos">Product photos (optional)
+                  <input type="file" name="photos" accept={imageTypes.join(",")} multiple aria-describedby="concern-photo-help" />
+                  <small id="concern-photo-help">Up to two JPG, PNG or WebP photos, 1 MB each.</small>
                 </label>
                 <label className="product-check">
                   <input type="checkbox" name="confirmed" required />
@@ -222,9 +237,9 @@ export default function ConcernPage() {
                 </label>
               </fieldset>
               {error && <p className="concern-error" role="alert">{error}</p>}
-              <div><button className="search-button" disabled={pending}>{pending ? "Saving…" : "Save private concern"}</button></div>
+              <div className="concern-actions"><button className="search-button" disabled={pending}>{pending ? "Saving…" : "Save private concern"}</button></div>
             </form>
-          </>
+          </div>
         )}
       </main>
       <SiteFooter />

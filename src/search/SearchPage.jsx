@@ -1,174 +1,83 @@
 import { SourceCoverage } from "../product/MarketAndCoverage";
-import WorldCountryMap from "../components/map/WorldCountryMap";
 import EmptyState from "../components/ui/EmptyState";
+import Pagination from "../components/ui/Pagination";
 import Skeleton from "../components/ui/Skeleton";
 import SiteFooter from "../components/layout/SiteFooter";
 import SiteHeader from "../components/layout/SiteHeader";
-import { SEARCH_PHASES, SKELETON_LINES } from "../config/ui";
-import { SEARCH } from "../content/search";
-import { MAIN_CONTENT_ID, SEARCH_EMPTY } from "../content/states";
+import { ROUTES } from "../config/routes";
+import { PUBLIC_NOTICE_PAGE_SIZE, SKELETON_LINES } from "../config/ui";
+import { MAIN_CONTENT_ID } from "../content/states";
 import AlertCard from "./AlertCard";
 import SearchForm from "./SearchForm";
-import SuggestedSearches from "./SuggestedSearches";
-import useAlertExplanation from "./useAlertExplanation";
 import useAlertSearch from "./useAlertSearch";
 
-export default function SearchPage() {
-  const {
-    query,
-    updateQuery,
-    country,
-    countries,
-    selectCountry,
-    alerts,
-    lastTerm,
-    phase,
-    looking,
-    isBusy,
-    statusText,
-    search,
-    reset,
-    resultsRef,
-  } = useAlertSearch();
-  const { openRecordId, explanation, pendingRecordId, explain, close } = useAlertExplanation();
-  const compact = looking && phase !== SEARCH_PHASES.unavailable;
+const paginationLabels = {
+  regionLabel: "Notice pages",
+  previousLabel: "Previous",
+  nextLabel: "Next",
+  status: (page, count) => `Page ${page} of ${count}`,
+};
 
-  const submit = (event) => {
-    event.preventDefault();
-    search(query);
-  };
+export default function SearchPage() {
+  const { filters, page, facets, data, error, loading, apply, reset, retry } = useAlertSearch();
+  const filtered = Object.values(filters).some(Boolean);
+  const total = data?.total ?? 0;
+  const pageCount = Math.ceil(total / PUBLIC_NOTICE_PAGE_SIZE);
+  const items = data?.items || [];
+  const countries = (facets?.countries || []).map(({ country }) => country).filter(Boolean);
+  const regulators = facets?.regulators || [...new Set(items.map(({ source_org }) => source_org).filter(Boolean))];
+  const heading = filtered ? "Search results" : "Recent notices";
+
+  function changePage(nextPage) {
+    apply(filters, nextPage);
+    document.getElementById("notice-results-heading")?.focus();
+  }
 
   return (
     <>
-      <SiteHeader compact={compact} />
-      <main
-        id={MAIN_CONTENT_ID}
-        className={compact ? "container results-page" : "container home-page"}
-      >
-        <p className="trust-strip">
-          {SEARCH.trustStrip.text}{" "}
-          <a href={SEARCH.trustStrip.href}>{SEARCH.trustStrip.linkLabel}</a>
-        </p>
-        {!looking && (
-          <div className="hero-copy">
-            <p className="eyebrow">{SEARCH.hero.eyebrow}</p>
-            <h1>{SEARCH.hero.heading}</h1>
-            <p className="intro">{SEARCH.hero.intro}</p>
-          </div>
-        )}
-        {looking && (
-          <div className="results-heading">
-            <p className="eyebrow">{SEARCH.results.eyebrow}</p>
-            <h1>
-              {lastTerm}
-              {phase === SEARCH_PHASES.results ? (
-                <span> {SEARCH.results.headingSuffix}</span>
-              ) : null}
-            </h1>
-          </div>
-        )}
-        <SearchForm
-          query={query}
-          onQueryChange={updateQuery}
-          onSubmit={submit}
-          onClear={reset}
-          loading={isBusy}
-          disabled={phase === SEARCH_PHASES.unavailable}
-        />
-        <SourceCoverage />
-        {phase !== SEARCH_PHASES.unavailable && countries.length > 0 ? (
-          <section className="search-map-panel" aria-label={SEARCH.map.title}>
-            <div className="search-map-heading">
-              <p className="eyebrow">{SEARCH.map.eyebrow}</p>
-              <h2>{SEARCH.map.title}</h2>
-              {country ? (
-                <p className="status">
-                  {SEARCH.map.selected(country)}{" "}
-                  <button className="reset-button" type="button" onClick={() => selectCountry("")}>
-                    {SEARCH.map.clearLabel}
-                  </button>
-                </p>
-              ) : null}
-            </div>
-            <WorldCountryMap
-              countries={countries}
-              selectedCountry={country}
-              onSelect={selectCountry}
-              size="compact"
-            />
-          </section>
-        ) : null}
-        {(!looking || phase === SEARCH_PHASES.empty) && phase !== SEARCH_PHASES.unavailable && (
-          <SuggestedSearches onSelect={search} />
-        )}
-        {looking && (
-          <div className="result-toolbar">
-            <p className="status" aria-live="polite">
-              {statusText}
-            </p>
-            <button className="reset-button" type="button" onClick={reset}>
-              {SEARCH.results.resetLabel}
-            </button>
-          </div>
-        )}
-        {phase === SEARCH_PHASES.recent && (
-          <div className="recent-heading">
-            <p className="eyebrow">{SEARCH.recent.eyebrow}</p>
-            <h2>{SEARCH.recent.heading}</h2>
-            <p className="status" aria-live="polite">
-              {statusText}
-            </p>
-          </div>
-        )}
-        <section ref={resultsRef} className="results-list" aria-label={SEARCH.results.regionLabel} aria-busy={isBusy}>
-          {phase === SEARCH_PHASES.loading && !alerts.length && (
-            <div className="results-pending" aria-busy="true">
-              <Skeleton className="skeleton-card" lines={SKELETON_LINES.card} />
-              <Skeleton className="skeleton-card" lines={SKELETON_LINES.card} />
-              <Skeleton className="skeleton-card" lines={SKELETON_LINES.card} />
-            </div>
-          )}
-          {phase === SEARCH_PHASES.empty && (
-            <EmptyState
-              icon="search"
-              tone="idle"
-              title={SEARCH_EMPTY.empty.title}
-              body={SEARCH_EMPTY.empty.body}
-            />
-          )}
-          {phase === SEARCH_PHASES.error && (
-            <EmptyState
-              icon="warning"
-              tone="error"
-              title={SEARCH_EMPTY.error.title}
-              body={SEARCH_EMPTY.error.body}
-              action={
-                <button className="reset-button" type="button" onClick={() => search(query || lastTerm)}>
-                  {SEARCH_EMPTY.error.retry}
-                </button>
-              }
-            />
-          )}
-          {phase === SEARCH_PHASES.unavailable && (
-            <EmptyState
-              icon="warning"
-              tone="error"
-              title={SEARCH_EMPTY.unavailable.title}
-              body={SEARCH_EMPTY.unavailable.body}
-            />
-          )}
-          {alerts.map((alert) => (
-            <AlertCard
-              key={alert.record_id}
-              alert={alert}
-              explaining={pendingRecordId === alert.record_id}
-              explanationOpen={openRecordId === alert.record_id}
-              explanation={explanation}
-              onExplain={explain}
-              onCloseExplanation={close}
-            />
-          ))}
+      <SiteHeader />
+      <main id={MAIN_CONTENT_ID} className="container notice-directory">
+        <section className="notice-lookup" aria-labelledby="notice-search-heading">
+          <h1 id="notice-search-heading">Search oncology medicine alerts</h1>
+          <p>Find recalls and safety notices from the regulators covered by EveryDoseMatters.</p>
+          <SearchForm key={JSON.stringify(filters)} filters={filters} countries={countries}
+            regulators={regulators} onApply={apply} />
         </section>
+        <div className="notice-directory-grid">
+          <section className="notice-results" aria-labelledby="notice-results-heading" aria-busy={loading}>
+            <div className="notice-results-heading">
+              <div>
+                <h2 id="notice-results-heading" tabIndex={-1}>{heading}</h2>
+                <p role="status">{loading ? "Loading notices…" : data && `${total} ${total === 1 ? "notice" : "notices"} · newest first`}</p>
+              </div>
+              {filtered && <button className="reset-button" type="button" onClick={reset}>Clear search and filters</button>}
+            </div>
+            {loading && <Skeleton className="skeleton-card" lines={SKELETON_LINES.card} />}
+            {error && <EmptyState icon="warning" tone="error" title="Notices could not be loaded"
+              body="Check your connection and try again."
+              action={<button type="button" className="secondary-button" onClick={retry}>Try again</button>} />}
+            {data && total === 0 && (
+              <EmptyState icon="search" tone="idle" title={filtered ? "No notices match this search" : "No notices are available"}
+                body={filtered ? "Try the active ingredient or clear some filters. Check with the regulator or supplier to verify a specific pack." : "Check the sources and dates covered by this collection."} />
+            )}
+            {data && total > 0 && !items.length && (
+              <EmptyState icon="search" title="This page is no longer available"
+                action={<button type="button" className="secondary-button" onClick={() => changePage(1)}>Go to first page</button>} />
+            )}
+            <div className="notice-list">
+              {items.map((alert) => <AlertCard key={alert.record_id} alert={alert} />)}
+            </div>
+            <Pagination page={page} pageCount={pageCount} onChange={changePage} labels={paginationLabels} />
+          </section>
+          <aside className="notice-context" aria-label="Coverage and product concerns">
+            <SourceCoverage />
+            <section className="notice-context-panel">
+              <h2>Concerned about a product?</h2>
+              <p>Send the pack details to the review team and get directions to the appropriate reporting service.</p>
+              <a href={ROUTES.flagConcern}>Flag a product concern</a>
+            </section>
+          </aside>
+        </div>
       </main>
       <SiteFooter />
     </>

@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from "react";
+import { useSessionUser } from "../auth/SessionContext";
 import AdminLayout from "../components/layout/AdminLayout";
 import DataScopeNote from "../components/layout/DataScopeNote";
 import ErrorBanner from "../components/ui/ErrorBanner";
+import { ADMIN_ROLE } from "../config/auth";
 import { OVERVIEW } from "../content/admin";
 import { WORKSPACE_SECTIONS } from "../content/site";
 import CategoryBoard from "./overview/CategoryBoard";
@@ -16,7 +18,8 @@ import RecordsReview from "./RecordsReview";
 import useDashboardData from "./useDashboardData";
 
 export default function DashboardPage() {
-  const { data, error, loading } = useDashboardData();
+  const canReview = useSessionUser()?.role === ADMIN_ROLE;
+  const { data, error, loading } = useDashboardData(canReview);
   const [panelError, setPanelError] = useState("");
   const [mapCountry, setMapCountry] = useState("");
   const recordsRef = useRef(null);
@@ -69,14 +72,14 @@ export default function DashboardPage() {
           <CommandBar
             summary={summary}
             dataset={dataset}
-            pendingReview={data.pendingReview}
+            pendingReview={canReview ? data.pendingReview : null}
             loading={loading}
             onError={setPanelError}
           />
 
           <KpiRibbon
             summary={summary}
-            pendingReview={data.pendingReview}
+            pendingReview={canReview ? data.pendingReview : null}
             lowestCompleteness={lowestCompleteness}
             loading={loading}
           />
@@ -98,7 +101,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex flex-col gap-px xl:col-span-5">
-              <ReviewRail pendingReview={data.pendingReview} loading={loading} />
+              {canReview && <ReviewRail pendingReview={data.pendingReview} loading={loading} />}
               <CompletenessBoard items={data.completeness} loading={loading} />
               <CategoryBoard
                 research={data.research}

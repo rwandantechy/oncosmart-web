@@ -13,7 +13,7 @@ export const REVIEW = {
   hero: {
     heading: "Notices waiting for review",
     intro:
-      "Filter the queue, open a notice to edit fields, then Approve to publish or Reject to keep it out of the workspace file.",
+      "Open a notice to check the source and product details before deciding whether to publish it.",
   },
   loadError: "The review list could not be loaded. Please try again shortly.",
   actionError: "That action could not be completed. Please try again.",
@@ -55,7 +55,7 @@ export const REVIEW = {
   missingCountry: "Country not stated",
   noIssues: "No listed issues — review the full notice before deciding.",
   actionsHeading: "Actions",
-  approveLabel: "Approve",
+  approveLabel: "Approve for publication",
   rejectLabel: "Reject",
   editLabel: "Edit",
   saveLabel: "Save changes",

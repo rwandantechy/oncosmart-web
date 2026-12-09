@@ -12,13 +12,9 @@ export const BRAND = {
 export const SITE_NAV_LABEL = "Main navigation";
 
 export const SITE_NAV = [
-  { label: "Home", href: ROUTES.home },
-  { label: "About", href: campaignUrl(CAMPAIGN_PATHS.about) },
-  { label: "Learn", href: campaignUrl(CAMPAIGN_PATHS.whatAreFakeMedicines) },
-  { label: "For health professionals", href: campaignUrl(CAMPAIGN_PATHS.healthProfessionals) },
-  { label: "For patients", href: campaignUrl(CAMPAIGN_PATHS.patients) },
+  { label: "Medicine alerts", href: ROUTES.home },
   { label: "Flag a product concern", href: ROUTES.flagConcern },
-  { label: "Alerts dashboard", href: ROUTES.adminOverview },
+  { label: "Workspace", href: ROUTES.adminOverview },
 ];
 
 export const WORKSPACE_SECTIONS = {
@@ -140,7 +136,7 @@ export const FOOTER = {
     { label: "About", href: campaignUrl(CAMPAIGN_PATHS.about) },
     { label: "Learn", href: campaignUrl(CAMPAIGN_PATHS.whatAreFakeMedicines) },
     { label: "For patients", href: campaignUrl(CAMPAIGN_PATHS.patients) },
-  { label: "Flag a product concern", href: ROUTES.flagConcern },
+    { label: "Flag a product concern", href: ROUTES.flagConcern },
     { label: "For health professionals", href: campaignUrl(CAMPAIGN_PATHS.healthProfessionals) },
     { label: "Contact", href: campaignUrl(CAMPAIGN_PATHS.contact) },
   ],

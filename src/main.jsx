@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import "./workflows.css";
 import App from "./App";
 
 /** Reusing the cached root keeps hot reloads from mounting a second tree. */

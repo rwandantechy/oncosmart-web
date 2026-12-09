@@ -1,163 +1,75 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { PUBLIC_NOTICE_PAGE_SIZE, SEARCH_DEBOUNCE_MS, SEARCH_PHASES } from "../config/ui";
-import { SEARCH } from "../content/search";
+import { useEffect, useState } from "react";
+import { PUBLIC_NOTICE_PAGE_SIZE } from "../config/ui";
 import { getAlertGeo, searchAlerts } from "../services/alertsService";
 
-const EMPTY_RECENT = { items: [], total: 0 };
+const EMPTY_FILTERS = { q: "", country: "", regulator: "", from: "", to: "" };
+
+function readLocation() {
+  const params = new URLSearchParams(window.location.search);
+  const filters = Object.fromEntries(
+    Object.keys(EMPTY_FILTERS).map((key) => [key, params.get(key) || ""]),
+  );
+  const page = Number(params.get("page"));
+  return { filters, page: Number.isSafeInteger(page) && page > 0 ? page : 1 };
+}
 
 export default function useAlertSearch() {
-  const [query, setQuery] = useState("");
-  const [country, setCountry] = useState("");
-  const [countries, setCountries] = useState([]);
-  const [alerts, setAlerts] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [lastTerm, setLastTerm] = useState("");
-  const [phase, setPhase] = useState(SEARCH_PHASES.loading);
-  const [refreshing, setRefreshing] = useState(false);
-  const recentRef = useRef(EMPTY_RECENT);
-  const hasItemsRef = useRef(false);
-  const requestRef = useRef(0);
-  const timerRef = useRef(null);
-  const abortRef = useRef(null);
-  const countryRef = useRef("");
-  const resultsRef = useRef(null);
+  const [selection, setSelection] = useState(readLocation);
+  const [facets, setFacets] = useState(null);
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
-    countryRef.current = country;
-  }, [country]);
-
-  useEffect(() => {
-    getAlertGeo()
-      .then((data) => setCountries(data.countries || []))
-      .catch(() => setCountries([]));
+    const restoreLocation = () => setSelection(readLocation());
+    window.addEventListener("popstate", restoreLocation);
+    return () => window.removeEventListener("popstate", restoreLocation);
   }, []);
 
-  const load = useCallback(async (term, countryFilter = countryRef.current) => {
-    const searchTerm = term.trim();
-    const looking = Boolean(searchTerm) || Boolean(countryFilter);
-    if (!looking && recentRef.current.items.length) {
-      abortRef.current?.abort();
-      setAlerts(recentRef.current.items);
-      setTotal(recentRef.current.total);
-      setLastTerm("");
-      setRefreshing(false);
-      setPhase(SEARCH_PHASES.recent);
-      return;
-    }
-    abortRef.current?.abort();
+  useEffect(() => {
     const controller = new AbortController();
-    abortRef.current = controller;
-    const requestId = ++requestRef.current;
-    setRefreshing(true);
-    if (!hasItemsRef.current) setPhase(SEARCH_PHASES.loading);
-    try {
-      const filters = {};
-      if (searchTerm) filters.q = searchTerm;
-      if (countryFilter) filters.country = countryFilter;
-      const data = await searchAlerts(
-        {
-          filters,
-          pageSize: PUBLIC_NOTICE_PAGE_SIZE,
-        },
-        { signal: controller.signal },
-      );
-      if (requestId !== requestRef.current) return;
-      hasItemsRef.current = data.items.length > 0;
-      setAlerts(data.items);
-      setTotal(data.total);
-      if (!looking) {
-        recentRef.current = { items: data.items, total: data.total };
-        setLastTerm("");
-        setPhase(data.total ? SEARCH_PHASES.recent : SEARCH_PHASES.empty);
-      } else {
-        setLastTerm(searchTerm || countryFilter);
-        setPhase(data.total ? SEARCH_PHASES.results : SEARCH_PHASES.empty);
-      }
-    } catch (error) {
-      if (error.name === "AbortError" || requestId !== requestRef.current) return;
-      if (!looking && !recentRef.current.items.length) {
-        hasItemsRef.current = false;
-        setAlerts([]);
-        setTotal(0);
-        setPhase(SEARCH_PHASES.unavailable);
-      } else {
-        setPhase(SEARCH_PHASES.error);
-      }
-    } finally {
-      if (requestId === requestRef.current) setRefreshing(false);
-    }
+    getAlertGeo({ signal: controller.signal })
+      .then(setFacets)
+      .catch((error) => {
+        if (error.name !== "AbortError") setFacets({});
+      });
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    load("");
-    return () => {
-      abortRef.current?.abort();
-      clearTimeout(timerRef.current);
-    };
-  }, [load]);
+    const controller = new AbortController();
+    searchAlerts({ ...selection, pageSize: PUBLIC_NOTICE_PAGE_SIZE }, { signal: controller.signal })
+      .then((data) => {
+        if (!controller.signal.aborted) setResult({ selection, data });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setResult({ selection, error });
+      });
+    return () => controller.abort();
+  }, [selection]);
 
-  const updateQuery = useCallback(
-    (value) => {
-      setQuery(value);
-      clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => load(value, countryRef.current), SEARCH_DEBOUNCE_MS);
-    },
-    [load],
-  );
+  const current = result?.selection === selection ? result : null;
+  const { filters, page } = selection;
 
-  const search = useCallback(
-    (term) => {
-      clearTimeout(timerRef.current);
-      setQuery(term);
-      load(term, countryRef.current);
-    },
-    [load],
-  );
-
-  const selectCountry = useCallback(
-    (nextCountry) => {
-      clearTimeout(timerRef.current);
-      setCountry(nextCountry || "");
-      countryRef.current = nextCountry || "";
-      load(query, nextCountry || "");
-      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    },
-    [load, query],
-  );
-
-  const reset = useCallback(() => {
-    clearTimeout(timerRef.current);
-    setQuery("");
-    setCountry("");
-    countryRef.current = "";
-    load("");
-  }, [load]);
-
-  const looking = Boolean(lastTerm) || Boolean(country);
-  const statusText =
-    refreshing || phase === SEARCH_PHASES.loading
-      ? SEARCH.status.loading
-      : phase === SEARCH_PHASES.recent
-        ? SEARCH.status.recent
-        : phase === SEARCH_PHASES.results
-          ? SEARCH.status.found(total)
-          : "";
+  function navigate(values, nextPage = 1) {
+    const next = new URL(window.location.href);
+    Object.keys(EMPTY_FILTERS).forEach((key) => {
+      if (values[key]) next.searchParams.set(key, values[key]);
+      else next.searchParams.delete(key);
+    });
+    if (nextPage > 1) next.searchParams.set("page", nextPage);
+    else next.searchParams.delete("page");
+    if (next.href !== window.location.href) window.history.pushState(null, "", next);
+    setSelection({ filters: values, page: nextPage });
+  }
 
   return {
-    query,
-    updateQuery,
-    country,
-    countries,
-    selectCountry,
-    alerts,
-    total,
-    lastTerm,
-    phase,
-    looking,
-    isBusy: refreshing || phase === SEARCH_PHASES.loading,
-    statusText,
-    search,
-    reset,
-    resultsRef,
+    filters,
+    page,
+    facets,
+    data: current?.data,
+    error: current?.error,
+    loading: !current,
+    apply: navigate,
+    reset: () => navigate(EMPTY_FILTERS),
+    retry: () => setSelection({ ...selection }),
   };
 }

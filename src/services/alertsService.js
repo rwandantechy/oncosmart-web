@@ -27,7 +27,3 @@ export function getAlertGeo(options) {
 export function getAlert(recordId, options) {
   return request(ENDPOINTS.alert(recordId), options);
 }
-
-export function explainAlert(recordId, options) {
-  return request(ENDPOINTS.alertExplanation(recordId), { method: "POST", ...options });
-}

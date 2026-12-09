@@ -38,13 +38,13 @@ export default function KpiRibbon({
           pending={loading}
         />
       ))}
-      <Kpi
+      {pendingReview !== null && <Kpi
         emphasize={pendingReview > 0}
         label={OVERVIEW.metrics.pendingReview.label}
         value={pendingReview}
         note={OVERVIEW.metrics.pendingReview.note}
         pending={loading}
-      />
+      />}
       <Kpi
         label={OVERVIEW.metrics.incomplete.label}
         value={

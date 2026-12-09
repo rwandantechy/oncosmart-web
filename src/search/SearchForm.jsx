@@ -1,44 +1,52 @@
+import { useState } from "react";
 import Icon from "../components/Icon";
-import { SEARCH } from "../content/search";
+import { regulatorLabel } from "../utils/text";
 
-export default function SearchForm({ query, onQueryChange, onSubmit, onClear, loading, disabled }) {
-  function onKeyDown(event) {
-    if (event.key === "Escape" && query) {
-      event.preventDefault();
-      onClear();
-    }
+function FilterSelect({ name, label, options, value, onChange, format = (value) => value }) {
+  const values = [...new Set([...options, ...(value ? [value] : [])])].sort();
+  return (
+    <label>
+      {label}
+      <select name={name} value={value} onChange={onChange}>
+        <option value="">Any</option>
+        {values.map((option) => <option key={option} value={option}>{format(option)}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export default function SearchForm({ filters, countries, regulators, onApply }) {
+  const [draft, setDraft] = useState(filters);
+
+  function update(event) {
+    const { name, value } = event.target;
+    setDraft((current) => ({ ...current, [name]: value }));
   }
 
   return (
-    <form onSubmit={onSubmit} role="search">
-      <label className="sr-only" htmlFor={SEARCH.form.fieldId}>
-        {SEARCH.form.fieldLabel}
-      </label>
+    <form className="notice-search-form" role="search" onSubmit={(event) => {
+      event.preventDefault();
+      onApply({ ...draft, q: draft.q.trim() });
+    }}>
+      <label htmlFor="medicine">Medicine name or active ingredient</label>
       <div className="search-box">
         <Icon name="search" />
-        <input
-          id={SEARCH.form.fieldId}
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={SEARCH.form.placeholder}
-          disabled={disabled}
-          aria-busy={loading}
-        />
-        {query ? (
-          <button
-            className="clear-search"
-            type="button"
-            onClick={onClear}
-            aria-label={SEARCH.form.clearLabel}
-          >
-            <Icon name="close" />
-          </button>
-        ) : null}
-        <button className="search-button" type="submit" disabled={disabled}>
-          {SEARCH.form.submitLabel}
-        </button>
+        <input id="medicine" name="q" type="search" value={draft.q} onChange={update}
+          placeholder="e.g. Herceptin or trastuzumab" maxLength={100} />
+        <button className="search-button" type="submit">Search notices</button>
       </div>
+      <details className="notice-filters" open={Object.entries(filters).some(([key, value]) => key !== "q" && value) || undefined}>
+        <summary>Filter by country, regulator or date</summary>
+        <div className="notice-filter-fields">
+          <FilterSelect name="country" label="Notice country" value={draft.country}
+            options={countries} onChange={update} />
+          <FilterSelect name="regulator" label="Regulator" value={draft.regulator}
+            options={regulators} onChange={update} format={regulatorLabel} />
+          <label>Published from<input type="date" name="from" value={draft.from} onChange={update} max={draft.to || undefined} /></label>
+          <label>Published through<input type="date" name="to" value={draft.to} onChange={update} min={draft.from || undefined} /></label>
+        </div>
+        <button className="secondary-button" type="submit">Apply filters</button>
+      </details>
     </form>
   );
 }

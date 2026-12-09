@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { OVERVIEW } from "../content/admin";
 import useAsyncData from "../hooks/useAsyncData";
 import {
@@ -22,7 +23,7 @@ const EMPTY_DASHBOARD = {
 
 const DASHBOARD_OPTIONS = { initialData: EMPTY_DASHBOARD, errorMessage: OVERVIEW.loadError };
 
-function loadDashboard() {
+function loadDashboard(canReview) {
   return Promise.all([
     getSummary(),
     getDataset(),
@@ -30,7 +31,7 @@ function loadDashboard() {
     getTimeline(),
     getCompleteness(),
     getResearch(),
-    listPending().catch(() => ({ total: 0 })),
+    canReview ? listPending().catch(() => ({ total: 0 })) : null,
   ]).then(([summary, dataset, sources, timeline, completeness, research, pending]) => ({
     summary,
     dataset,
@@ -42,6 +43,7 @@ function loadDashboard() {
   }));
 }
 
-export default function useDashboardData() {
-  return useAsyncData(loadDashboard, DASHBOARD_OPTIONS);
+export default function useDashboardData(canReview) {
+  const load = useCallback(() => loadDashboard(canReview), [canReview]);
+  return useAsyncData(load, DASHBOARD_OPTIONS);
 }

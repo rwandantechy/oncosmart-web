@@ -15,7 +15,7 @@ function draftFrom(record) {
   return Object.fromEntries(FIELD_KEYS.map((key) => [key, record?.[key] || ""]));
 }
 
-export default function ReviewEditForm({ record, busy, onSave }) {
+export default function ReviewEditForm({ record, busy, onSave, onDirtyChange }) {
   const [draft, setDraft] = useState(() => draftFrom(record));
 
   useEffect(() => {
@@ -23,7 +23,9 @@ export default function ReviewEditForm({ record, busy, onSave }) {
   }, [record]);
 
   function setField(key, value) {
-    setDraft((current) => ({ ...current, [key]: value }));
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    onDirtyChange(FIELD_KEYS.some((field) => next[field] !== (record[field] || "")));
   }
 
   return (
@@ -34,7 +36,6 @@ export default function ReviewEditForm({ record, busy, onSave }) {
         onSave(draft);
       }}
     >
-      <h3>{REVIEW.editHeading}</h3>
       <div className="review-edit-grid">
         {FIELD_KEYS.map((key) => {
           const label = REVIEW.fields[key];

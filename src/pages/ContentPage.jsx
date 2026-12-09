@@ -2,7 +2,6 @@ import PageBreadcrumb from "../components/layout/PageBreadcrumb";
 import SiteFooter from "../components/layout/SiteFooter";
 import SiteHeader from "../components/layout/SiteHeader";
 import { CONTENT_PAGES, SEARCH_CALL_TO_ACTION, SOURCE_NOTE } from "../content/pages";
-import { SEARCH } from "../content/search";
 import { MAIN_CONTENT_ID } from "../content/states";
 
 /** Renders any of the public information pages from its entry in CONTENT_PAGES. */
@@ -50,7 +49,7 @@ export default function ContentPage({ page }) {
           <a className="inline-source-link" href={SEARCH_CALL_TO_ACTION.href}>
             {SEARCH_CALL_TO_ACTION.linkLabel}{" "}
             <span className="external-arrow" aria-hidden="true">
-              {SEARCH.card.sourceGlyph}
+              ↗
             </span>
           </a>
         </section>

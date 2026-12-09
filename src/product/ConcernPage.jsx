@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SiteFooter from "../components/layout/SiteFooter";
 import SiteHeader from "../components/layout/SiteHeader";
 import { MAIN_CONTENT_ID } from "../content/states";
@@ -88,6 +88,8 @@ function Handoff({ saved, country, onStartOver }) {
   const [preparing, setPreparing] = useState(false);
   const [formError, setFormError] = useState("");
   const summary = useRef(null);
+  const heading = useRef(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   async function copy() {
     try {
       await navigator.clipboard.writeText(saved.handoff.summary);
@@ -113,8 +115,9 @@ function Handoff({ saved, country, onStartOver }) {
   return (
     <>
       <section className="card product-stack" aria-labelledby="flag-saved">
-        <h2 id="flag-saved">Concern saved for private review</h2>
+        <h2 id="flag-saved" ref={heading} tabIndex={-1}>Concern saved for private review</h2>
         <p>Reference <strong>{saved.reference}</strong></p>
+        <p>To file an official report, submit the details to the reporting service below.</p>
         {saved.handoff.prefilled_form && (
           <>
             <p>U.S. health professionals can download FDA Form 3500 with the product details filled in. Open the PDF in Adobe Acrobat Reader, review and complete it, then follow the FDA submission instructions on the form.</p>
@@ -187,31 +190,37 @@ export default function ConcernPage() {
   return (
     <>
       <SiteHeader />
-      <main id={MAIN_CONTENT_ID} className="container product-page product-stack">
-        <h1>Flag a Product Concern</h1>
+      <main id={MAIN_CONTENT_ID} className="container product-page product-stack concern-page">
+        <h1>Flag a product concern</h1>
         {saved ? <Handoff saved={saved} country={country} onStartOver={restart} /> : (
           <>
-            <p>Describe the medicine and what looked wrong. Your flag goes to the internal review team and you can continue to the regulator afterwards.</p>
-            <form className="card product-form" onSubmit={submit}>
-              <div className="product-fields">
-                <Field label="Product name" name="product_name" required />
-                <Field label="Country where you found it" name="country" list="report-countries" required />
-                <datalist id="report-countries">{countries.map((item) => <option key={item} value={item} />)}</datalist>
-                <Field label="Batch or lot number (optional)" name="batch" />
-                <Field label="Expiry as shown on the pack (optional)" name="expiry" />
-              </div>
-              <Field label="Where the product came from (optional)" name="source" maxLength={250} />
-              <label>What looked wrong?<textarea name="observation" rows={4} maxLength={1800} required /></label>
-              <label>Product photos (optional)
-                <input type="file" name="photos" accept={imageTypes.join(",")} multiple />
-                <small>Up to two photos, 1 MB each. Photograph the product or packaging only.</small>
-              </label>
-              <label className="product-check">
-                <input type="checkbox" name="confirmed" required />
-                I have kept patient names, contact details, and medical records out of this flag and its photos.
-              </label>
-              {error && <p role="alert">{error}</p>}
-              <div><button className="secondary-button" disabled={pending}>{pending ? "Saving…" : "Save private concern"}</button></div>
+            <p className="concern-intro">Send a private product concern to EveryDoseMatters. You can continue to the official reporting service after saving. No account is needed.</p>
+            <form className="card product-form concern-form" onSubmit={submit} aria-busy={pending}>
+              <fieldset disabled={pending}>
+                <legend>Product and pack</legend>
+                <div className="product-fields">
+                  <Field label="Product name as shown on the pack" name="product_name" required />
+                  <Field label="Country where you found it" name="country" list="report-countries" required />
+                  <datalist id="report-countries">{countries.map((item) => <option key={item} value={item} />)}</datalist>
+                  <Field label="Batch or lot number (optional)" name="batch" />
+                  <Field label="Expiry as shown on the pack (optional)" name="expiry" />
+                </div>
+                <Field label="Where the product came from (optional)" name="source" maxLength={250} />
+              </fieldset>
+              <fieldset disabled={pending}>
+                <legend>What you noticed</legend>
+                <label>What looked wrong?<textarea name="observation" rows={4} maxLength={1800} required /></label>
+                <label>Product photos (optional)
+                  <input type="file" name="photos" accept={imageTypes.join(",")} multiple />
+                  <small>Up to two JPG, PNG or WebP photos, 1 MB each. Include only the product or packaging.</small>
+                </label>
+                <label className="product-check">
+                  <input type="checkbox" name="confirmed" required />
+                  I have kept patient names, contact details, and medical records out of this flag and its photos.
+                </label>
+              </fieldset>
+              {error && <p className="concern-error" role="alert">{error}</p>}
+              <div><button className="search-button" disabled={pending}>{pending ? "Saving…" : "Save private concern"}</button></div>
             </form>
           </>
         )}

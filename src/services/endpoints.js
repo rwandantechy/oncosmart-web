@@ -6,7 +6,6 @@ export const ENDPOINTS = {
   alerts: `${API}/alerts`,
   alertsGeo: `${API}/alerts/geo`,
   alert: (recordId) => `${API}/alerts/${encodeURIComponent(recordId)}`,
-  alertExplanation: (recordId) => `${API}/alerts/${encodeURIComponent(recordId)}/explain`,
   insightsSummary: `${API}/insights/summary`,
   insightsSources: `${API}/insights/sources`,
   insightsTimeline: `${API}/insights/timeline`,

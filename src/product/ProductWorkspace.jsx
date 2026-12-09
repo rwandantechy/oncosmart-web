@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useSessionUser } from "../auth/SessionContext";
 import AdminLayout from "../components/layout/AdminLayout";
+import { ADMIN_ROLE } from "../config/auth";
 import { ROUTES } from "../config/routes";
 import { WORKSPACE_SECTIONS } from "../content/site";
 import * as api from "../services/productService";
@@ -356,24 +358,15 @@ function PartnerTools() {
 }
 
 export default function ProductWorkspace() {
+  const isAdmin = useSessionUser()?.role === ADMIN_ROLE;
   const [section, setSection] = useState("notices");
   const [revision, setRevision] = useState(0);
-  const [access, setAccess] = useState({ loading: true, error: "" });
-  useEffect(() => {
-    let current = true;
-    api.list("matches").then(() => {
-      if (current) setAccess({ loading: false, error: "" });
-    }).catch((error) => {
-      if (current) setAccess({ loading: false, error: error.message });
-    });
-    return () => { current = false; };
-  }, []);
 
   return (
     <AdminLayout active={WORKSPACE_SECTIONS.product} icon="review" title="Product stewardship">
-      {access.loading ? <p role="status">Checking access…</p> : access.error ? <p role="alert">{access.error}</p> : (
+      {!isAdmin ? <p role="alert">Product stewardship is available to workspace administrators.</p> : (
         <div className="product-stack">
-          <nav className="card-actions" aria-label="Product stewardship sections">
+          <nav className="stewardship-nav" aria-label="Product stewardship sections">
             {Object.entries(sections).map(([key, label]) => (
               <button key={key} type="button" className="secondary-button" aria-pressed={section === key} onClick={() => setSection(key)}>{label}</button>
             ))}

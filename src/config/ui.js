@@ -21,16 +21,6 @@ export const MONTH_LABEL_OFFSET = 2;
 export const SCROLL_INTO_VIEW_OPTIONS = { behavior: "smooth", block: "start" };
 
 export const PUBLIC_NOTICE_PAGE_SIZE = 8;
-export const SEARCH_DEBOUNCE_MS = 280;
-
-export const SEARCH_PHASES = {
-  recent: "recent",
-  loading: "loading",
-  results: "results",
-  empty: "empty",
-  error: "error",
-  unavailable: "unavailable",
-};
 
 export const DOWNLOAD_STATES = {
   idle: "idle",

@@ -2,6 +2,7 @@ import { REVIEW } from "../../content/review";
 
 export default function ReviewActions({
   busy,
+  approvalDisabled,
   onApprove,
   onReject,
   onClose,
@@ -18,7 +19,7 @@ export default function ReviewActions({
             event.stopPropagation();
             onApprove();
           }}
-          disabled={busy}
+          disabled={busy || approvalDisabled}
         >
           {busy ? REVIEW.busyLabel : REVIEW.approveLabel}
         </button>

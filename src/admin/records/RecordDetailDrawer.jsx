@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import Icon from "../../components/Icon";
 import Skeleton from "../../components/ui/Skeleton";
 import { SKELETON_LINES } from "../../config/ui";
@@ -22,18 +23,27 @@ export default function RecordDetailDrawer({
   reviewEvidence,
   actions,
 }) {
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+      else document.getElementById("review-queue-heading")?.focus({ preventScroll: true });
+    };
+  }, []);
+
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="record-detail-backdrop"
-      role="presentation"
+      aria-labelledby={DETAIL_COPY.titleId}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
-      <aside
-        className="record-detail"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={DETAIL_COPY.titleId}
-      >
+      <div className="record-detail">
         <div className="record-detail-header">
           <div>
             <p className="eyebrow">{eyebrow}</p>
@@ -68,14 +78,14 @@ export default function RecordDetailDrawer({
               </div>
             ) : null}
             {reviewEvidence}
-            <div className="detail-grid">
+            <dl className="detail-grid">
               {RECORD_DETAIL_FIELDS.map((field) => (
                 <div className="detail-field" key={field.label}>
                   <dt>{field.label}</dt>
                   <dd>{withFallback(fieldValue(record, field))}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
             <div className="detail-section">
               <h3>{DETAIL_COPY.additionalHeading}</h3>
               <p>{withFallback(record.more_info, DETAIL_COPY.missingAdditional)}</p>
@@ -100,7 +110,7 @@ export default function RecordDetailDrawer({
             {actions ? <div className="detail-actions">{actions}</div> : null}
           </>
         )}
-      </aside>
-    </div>
+      </div>
+    </dialog>
   );
 }

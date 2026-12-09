@@ -17,35 +17,43 @@ import useReviewQueue from "./review/useReviewQueue";
 export default function ReviewPage() {
   const queue = useReviewQueue();
   const [selected, setSelected] = useState(null);
+  const [feedback, setFeedback] = useState("");
+  const [dirty, setDirty] = useState(false);
 
-  async function runAction(action, recordId) {
-    const id = recordId || selected?.record_id;
+  async function runAction(action, message) {
+    const id = selected?.record_id;
     if (!id || queue.busyId) return;
     const ok = await action(id);
-    if (ok && selected?.record_id === id) setSelected(null);
+    if (ok) {
+      setSelected(null);
+      setFeedback(message);
+    }
   }
 
   async function saveEdits(fields) {
     if (!selected?.record_id || queue.busyId) return;
     const updated = await queue.save(selected.record_id, fields);
-    if (updated) setSelected(updated);
+    if (updated) {
+      setSelected(updated);
+      setDirty(false);
+    }
   }
 
   const emptyCopy = queue.hasFilters ? REVIEW.emptyFiltered : REVIEW.empty;
-  const showEmpty = !queue.loading && queue.total === 0;
+  const showEmpty = !queue.loading && !queue.error && queue.total === 0;
 
   return (
     <AdminLayout
       active={WORKSPACE_SECTIONS.review}
       icon={REVIEW.icon}
       title={REVIEW.title}
-      warning={REVIEW.warning}
     >
-      <ErrorBanner message={queue.error} />
+      {!selected && <ErrorBanner message={queue.error} />}
+      <p className={feedback ? "review-feedback" : "sr-only"} role="status">{feedback}</p>
       <section className="review-page">
         <div className="review-hero">
           <div>
-            <h2>{REVIEW.hero.heading}</h2>
+            <h2 id="review-queue-heading" tabIndex={-1}>{REVIEW.hero.heading}</h2>
             <p>{REVIEW.hero.intro}</p>
           </div>
           <div className="review-hero-meta">
@@ -81,9 +89,7 @@ export default function ReviewPage() {
             items={queue.items}
             loading={queue.loading}
             busyId={queue.busyId}
-            onOpen={setSelected}
-            onApprove={(id) => runAction(queue.approve, id)}
-            onReject={(id) => runAction(queue.reject, id)}
+            onOpen={(record) => { setDirty(false); setFeedback(""); setSelected(record); }}
           />
         )}
       </section>
@@ -94,21 +100,23 @@ export default function ReviewPage() {
           eyebrow={REVIEW.detailEyebrow}
           issues={(selected.validation_errors || []).map((issue) => REVIEW.issueLabel(issue))}
           issuesHeading={REVIEW.issuesHeading}
-          onClose={() => setSelected(null)}
+          onClose={() => { if (!queue.busyId) setSelected(null); }}
           reviewEvidence={<ReviewEvidence record={selected} />}
           actions={
             <>
+              <ErrorBanner message={queue.error} />
+              <details className="review-edit-disclosure">
+                <summary>{REVIEW.editHeading}</summary>
+                <ReviewEditForm record={selected} busy={Boolean(queue.busyId)} onSave={saveEdits} onDirtyChange={setDirty} />
+              </details>
+              {dirty && <p>Save your changes before approving this notice.</p>}
               <ReviewActions
                 busy={Boolean(queue.busyId)}
+                approvalDisabled={dirty}
                 showClose
-                onApprove={() => runAction(queue.approve, selected.record_id)}
-                onReject={() => runAction(queue.reject, selected.record_id)}
+                onApprove={() => runAction(queue.approve, "Notice approved.")}
+                onReject={() => runAction(queue.reject, "Notice rejected.")}
                 onClose={() => setSelected(null)}
-              />
-              <ReviewEditForm
-                record={selected}
-                busy={Boolean(queue.busyId)}
-                onSave={saveEdits}
               />
             </>
           }

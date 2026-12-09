@@ -4,15 +4,12 @@ import { SKELETON_LINES } from "../../config/ui";
 import { REVIEW } from "../../content/review";
 import { formatDate } from "../../utils/date";
 import { withFallback } from "../../utils/text";
-import ReviewActions from "./ReviewActions";
 
 export default function ReviewTable({
   items,
   loading,
   busyId,
   onOpen,
-  onApprove,
-  onReject,
 }) {
   const columns = REVIEW.tableHeadings.length + 1;
 
@@ -33,7 +30,7 @@ export default function ReviewTable({
             const rowBusy = busyId === item.record_id;
             return (
               <tr key={item.record_id} className={rowBusy ? "is-busy" : undefined}>
-                <td>{formatDate(item.publish_date)}</td>
+                <td data-label="Publication">{formatDate(item.publish_date)}</td>
                 <td>
                   <button
                     className="record-title-button"
@@ -42,6 +39,7 @@ export default function ReviewTable({
                   >
                     <strong>{withFallback(item.product_name, REVIEW.missingProduct)}</strong>
                     <small>{withFallback(item.reason, REVIEW.missingReason)}</small>
+                    {item.matched_inns?.length > 0 && <small>INN · {item.matched_inns.join(", ")}</small>}
                   </button>
                 </td>
                 <td>
@@ -55,8 +53,8 @@ export default function ReviewTable({
                     <span className="review-no-issues">{REVIEW.noIssues}</span>
                   )}
                 </td>
-                <td>{withFallback(item.source_country, REVIEW.missingCountry)}</td>
-                <td>{item.source_org}</td>
+                <td data-label="Country">{withFallback(item.source_country, REVIEW.missingCountry)}</td>
+                <td data-label="Regulator">{item.source_org}</td>
                 <td>
                   <div className="review-row-actions">
                     <button
@@ -66,11 +64,6 @@ export default function ReviewTable({
                     >
                       {REVIEW.openRecordLabel} <Icon name="arrowRight" />
                     </button>
-                    <ReviewActions
-                      busy={Boolean(busyId)}
-                      onApprove={() => onApprove(item.record_id)}
-                      onReject={() => onReject(item.record_id)}
-                    />
                   </div>
                 </td>
               </tr>

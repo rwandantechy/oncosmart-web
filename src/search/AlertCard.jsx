@@ -1,54 +1,44 @@
 import { MarketMatches } from "../product/MarketAndCoverage";
-import { SEARCH } from "../content/search";
 import { formatDate } from "../utils/date";
-import { regulatorLabel, withFallback } from "../utils/text";
-import AlertExplanation from "./AlertExplanation";
+import { regulatorLabel } from "../utils/text";
 
-export default function AlertCard({
-  alert,
-  explaining,
-  explanationOpen,
-  explanation,
-  onExplain,
-  onCloseExplanation,
-}) {
+export default function AlertCard({ alert }) {
+  const title = alert.product_name || "Product name unavailable";
+  const productFields = [
+    ["Manufacturer", alert.manufacturer],
+    ["Distributor", alert.distributor],
+  ].filter(([, value]) => value);
+
   return (
-    <article className="card">
-      <div className="result-meta">
-        <span className="source-badge">{regulatorLabel(alert.source_org)}</span>
-        <span>{formatDate(alert.publish_date)}</span>
-        <span>
-          {SEARCH.card.countryPrefix}
-          {withFallback(alert.source_country)}
-        </span>
+    <article className="notice-card">
+      <div className="notice-meta">
+        <strong>{regulatorLabel(alert.source_org, "Regulator unavailable")}</strong>
+        {alert.source_country && <span>{alert.source_country}</span>}
+        {alert.publish_date && <time dateTime={alert.publish_date}>{formatDate(alert.publish_date)}</time>}
       </div>
-      <h2>{withFallback(alert.product_name, SEARCH.card.missingProduct)}</h2>
-      <p className="reason">{withFallback(alert.reason, SEARCH.card.missingReason)}</p>
-      <div className="card-actions">
-        <button
-          className="secondary-button"
-          type="button"
-          onClick={() => onExplain(alert)}
-          disabled={explaining}
-          aria-busy={explaining}
-        >
-          {explaining ? SEARCH.card.detailsLoadingLabel : SEARCH.card.detailsLabel}
-        </button>
-        <a href={alert.source_url} target="_blank" rel="noreferrer">
-          {SEARCH.card.sourceLabel}{" "}
-          <span className="external-arrow" aria-hidden="true">
-            {SEARCH.card.sourceGlyph}
-          </span>
-        </a>
+      <h3>{title}</h3>
+      <p>{alert.reason || "The regulator did not provide a reason in this record."}</p>
+      <div className="notice-source-actions">
+        {alert.source_url && (
+          <a className="notice-source-link" href={alert.source_url} target="_blank" rel="noreferrer"
+            aria-label={`Open regulator notice for ${title} (new tab)`}>
+            Open regulator notice <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {alert.source_fallback_url && (
+          <a href={alert.source_fallback_url} target="_blank" rel="noreferrer">FDA enforcement data (JSON)</a>
+        )}
       </div>
-      <MarketMatches recordId={alert.record_id} />
-      {explanationOpen && (
-        <AlertExplanation
-          alert={alert}
-          explanation={explanation}
-          onClose={onCloseExplanation}
-        />
-      )}
+      <details className="notice-pack-details">
+        <summary>Product and pack details</summary>
+        {productFields.length > 0 && <dl>
+          {productFields.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+        </dl>}
+        {alert.more_info
+          ? <p>{alert.more_info}</p>
+          : <p>No additional pack or lot details are available in this record.</p>}
+        <MarketMatches recordId={alert.record_id} />
+      </details>
     </article>
   );
 }

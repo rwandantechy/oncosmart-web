@@ -100,7 +100,7 @@
 .notice-results-heading h2 { font-size: 1.45rem; font-weight: 750; margin: 0; scroll-margin-top: 7rem; }
 .notice-results-heading p { color: var(--color-text-body); font-size: 0.84rem; }
 .notice-list { display: grid; gap: 0.8rem; }
-.notice-card, .notice-context-panel, .notice-context .product-coverage {
+.notice-card, .notice-context-panel {
   border: 1px solid var(--color-border-card);
   background: white;
   border-radius: 0.55rem;
@@ -159,7 +159,6 @@
 .notice-context { display: grid; gap: 0.85rem; }
 .notice-context-panel h2 { font-weight: 750; font-size: 1rem; }
 .notice-context-panel a { display: inline-block; margin-top: 0.65rem; }
-.notice-context .product-coverage ul { font-size: 0.83rem; color: var(--color-text-detail); }
 .concern-page { padding-top: clamp(1.5rem, 4vw, 3rem); }
 .concern-form { padding: clamp(1rem, 3vw, 1.6rem); }
 .concern-form fieldset { padding: 1rem; border-radius: 0.45rem; gap: 1rem; min-width: 0; }
@@ -198,8 +197,7 @@
 
 @media (max-width: 760px) {
   .notice-directory-grid { grid-template-columns: 1fr; }
-  .notice-context { grid-row: 1; }
-  .notice-context-panel { display: none; }
+  .notice-context { display: none; }
   .notice-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {

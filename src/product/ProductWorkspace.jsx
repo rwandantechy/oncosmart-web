@@ -133,7 +133,7 @@ function NoticeAndMatchTools() {
     <div className="product-stack">
       <section className="card product-stack">
         <h2>Review published notices</h2>
-        <p>Country coverage and collection status are available on <a href={ROUTES.home}>public search</a>. Review new drafts in <a href={ROUTES.adminReview}>Notice review</a>.</p>
+        <p>Check source coverage and collection status in <a href={ROUTES.adminCollection}>Collection tools</a>. Review new drafts in <a href={ROUTES.adminReview}>Notice review</a>.</p>
         <form className="product-form" onSubmit={search}>
           <label>Search published notices<input name="search" required /></label>
           <div><button className="secondary-button" disabled={action.busy}>Search notices</button></div>

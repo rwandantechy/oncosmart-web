@@ -1,4 +1,3 @@
-import { SourceCoverage } from "../product/MarketAndCoverage";
 import EmptyState from "../components/ui/EmptyState";
 import Pagination from "../components/ui/Pagination";
 import Skeleton from "../components/ui/Skeleton";
@@ -58,7 +57,7 @@ export default function SearchPage() {
               action={<button type="button" className="secondary-button" onClick={retry}>Try again</button>} />}
             {data && total === 0 && (
               <EmptyState icon="search" tone="idle" title={filtered ? "No notices match this search" : "No notices are available"}
-                body={filtered ? "Try the active ingredient or clear some filters. Check with the regulator or supplier to verify a specific pack." : "Check the sources and dates covered by this collection."} />
+                body={filtered ? "Try the active ingredient or clear some filters. Check with the regulator or supplier to verify a specific pack." : "Check with the regulator or supplier for information about a specific pack."} />
             )}
             {data && total > 0 && !items.length && (
               <EmptyState icon="search" title="This page is no longer available"
@@ -69,8 +68,7 @@ export default function SearchPage() {
             </div>
             <Pagination page={page} pageCount={pageCount} onChange={changePage} labels={paginationLabels} />
           </section>
-          <aside className="notice-context" aria-label="Coverage and product concerns">
-            <SourceCoverage />
+          <aside className="notice-context" aria-label="Product concerns">
             <section className="notice-context-panel">
               <h2>Concerned about a product?</h2>
               <p>Send the pack details to the review team and get directions to the appropriate reporting service.</p>

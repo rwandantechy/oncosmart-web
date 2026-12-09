@@ -3,6 +3,7 @@ import { useSessionUser } from "../auth/SessionContext";
 import { ADMIN_ROLE } from "../config/auth";
 import { SETTINGS } from "../content/settings";
 import { WORKSPACE_SECTIONS } from "../content/site";
+import { SourceCoverage } from "../product/MarketAndCoverage";
 import AiProviders from "./settings/AiProviders";
 import CollectionTools from "./settings/CollectionTools";
 
@@ -23,6 +24,7 @@ export default function CollectionToolsPage() {
         href: `#${SETTINGS.ai.id}`,
       }}
     >
+      {isAdmin && <SourceCoverage />}
       <section className="settings-grid settings-grid--tools">
         <AiProviders />
         <CollectionTools enabled={isAdmin} />

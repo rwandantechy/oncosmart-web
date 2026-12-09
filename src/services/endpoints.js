@@ -5,6 +5,7 @@ export const ENDPOINTS = {
   dataset: `${API}/dataset`,
   alerts: `${API}/alerts`,
   alertsGeo: `${API}/alerts/geo`,
+  fdaRecallSource: (recallNumber) => `${API}/alerts/fda/${encodeURIComponent(recallNumber)}/source`,
   alert: (recordId) => `${API}/alerts/${encodeURIComponent(recordId)}`,
   insightsSummary: `${API}/insights/summary`,
   insightsSources: `${API}/insights/sources`,

@@ -55,7 +55,6 @@ export function SourceCoverage() {
   return (
     <details className="card product-coverage" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Sources and dates covered</summary>
-      <p>An empty search means there is no matching notice in this collection. Check the regulator for current information about a specific product.</p>
       {failed ? <p role="status">Coverage is temporarily unavailable. Close and reopen this panel to retry.</p>
         : !rows ? <p role="status">Loading source coverage…</p>
         : <ul>{rows.map((source) => (

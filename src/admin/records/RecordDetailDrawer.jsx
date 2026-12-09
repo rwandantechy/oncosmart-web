@@ -3,6 +3,8 @@ import Icon from "../../components/Icon";
 import Skeleton from "../../components/ui/Skeleton";
 import { SKELETON_LINES } from "../../config/ui";
 import { RECORDS_REVIEW, RECORD_DETAIL_FIELDS } from "../../content/admin";
+import { ENDPOINTS } from "../../services/endpoints";
+import { apiUrl } from "../../services/httpClient";
 import { DATE_FORMATTERS } from "../../utils/date";
 import { withFallback } from "../../utils/text";
 
@@ -24,6 +26,9 @@ export default function RecordDetailDrawer({
   actions,
 }) {
   const dialogRef = useRef(null);
+  const sourceUrl = record.source_recall_number
+    ? apiUrl(ENDPOINTS.fdaRecallSource(record.source_recall_number))
+    : record.source_url;
   useEffect(() => {
     const dialog = dialogRef.current;
     const trigger = document.activeElement;
@@ -91,10 +96,10 @@ export default function RecordDetailDrawer({
               <p>{withFallback(record.more_info, DETAIL_COPY.missingAdditional)}</p>
             </div>
             <div className="detail-actions">
-              {record.source_url ? (
+              {sourceUrl ? (
                 <a
                   className="primary-source-link"
-                  href={record.source_url}
+                  href={sourceUrl}
                   target="_blank"
                   rel="noreferrer"
                 >

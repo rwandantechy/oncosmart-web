@@ -9,6 +9,10 @@ export function listPending(options) {
   });
 }
 
+export function getPendingReview(recordId, options) {
+  return request(ENDPOINTS.reviewItem(recordId), { defaultError: REVIEW.loadError, ...options });
+}
+
 export function updateReview(recordId, fields, options) {
   return request(ENDPOINTS.reviewItem(recordId), {
     method: "PATCH",

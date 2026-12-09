@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ASSISTANT } from "../../content/admin";
 import useAsyncData from "../../hooks/useAsyncData";
 import { askResearchQuestion } from "../../services/researchService";
+import { getPendingReview } from "../../services/reviewService";
 import { HEALTH_FALLBACK, getHealth } from "../../services/statusService";
 
 const HEALTH_OPTIONS = { fallbackData: HEALTH_FALLBACK };
@@ -11,10 +12,25 @@ export default function useResearchAssistant(reviewRecordId) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [selectedNotice, setSelectedNotice] = useState(null);
+  const [contextError, setContextError] = useState("");
   const nextId = useRef(1);
   const pending = useRef(null);
 
   useEffect(() => () => pending.current?.abort(), []);
+
+  useEffect(() => {
+    if (!reviewRecordId) return;
+    const controller = new AbortController();
+    getPendingReview(reviewRecordId, { signal: controller.signal }).then((notice) => {
+      if (!controller.signal.aborted) setSelectedNotice(notice);
+    }).catch((error) => {
+      if (!controller.signal.aborted) setContextError(error.status === 404
+        ? "This notice is no longer pending."
+        : "The selected notice could not be loaded.");
+    });
+    return () => controller.abort();
+  }, [reviewRecordId]);
 
   const stop = useCallback(() => {
     pending.current?.abort();
@@ -30,7 +46,9 @@ export default function useResearchAssistant(reviewRecordId) {
     setLoading(true);
     setQuestion("");
     try {
-      const answer = await askResearchQuestion(submitted, { signal: controller.signal, reviewRecordId });
+      const history = reviewRecordId ? messages.filter((message) => !message.failed && message.answer?.answer)
+        .slice(-6).map(({ question, answer }) => ({ question, answer: answer.answer.slice(0, 1600) })) : undefined;
+      const answer = await askResearchQuestion(submitted, { signal: controller.signal, reviewRecordId, history });
       if (controller.signal.aborted) return;
       setMessages((current) => [
         ...current,
@@ -45,7 +63,7 @@ export default function useResearchAssistant(reviewRecordId) {
       } : ASSISTANT.unreachableAnswer;
       setMessages((current) => [
         ...current,
-        { id: String(nextId.current++), question: submitted, answer },
+        { id: String(nextId.current++), question: submitted, answer, failed: true },
       ]);
     } finally {
       if (pending.current === controller) {
@@ -53,7 +71,7 @@ export default function useResearchAssistant(reviewRecordId) {
         setLoading(false);
       }
     }
-  }, [reviewRecordId]);
+  }, [messages, reviewRecordId]);
 
   const ask = useCallback(
     (event) => {
@@ -86,6 +104,8 @@ export default function useResearchAssistant(reviewRecordId) {
 
   return {
     health,
+    selectedNotice,
+    contextError,
     question,
     setQuestion,
     messages,

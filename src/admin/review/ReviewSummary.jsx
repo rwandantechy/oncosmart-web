@@ -48,6 +48,15 @@ function SummaryResult({ recordId, onRetry }) {
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
         ))}</dl>
       )}
+      {summary.oncology_context && (
+        <div className="review-summary-oncology">
+          <p><strong>Supportive care / diagnostic overlap · Indirect</strong></p>
+          <p>{summary.oncology_context.remark}</p>
+          <a href={summary.oncology_context.source_url} target="_blank" rel="noreferrer">
+            Verify this use
+          </a>
+        </div>
+      )}
       {summary.source_url && (
         <a href={summary.source_url} target="_blank" rel="noreferrer">Read the official notice</a>
       )}

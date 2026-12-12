@@ -119,7 +119,7 @@ export default function ReviewPage() {
           issues={(selected.validation_errors || []).map((issue) => REVIEW.issueLabel(issue))}
           issuesHeading={REVIEW.issuesHeading}
           onClose={() => { if (!queue.busyId) setSelected(null); }}
-          overview={<ReviewSummary key={`${selected.record_id}-${summaryVersion}`} recordId={selected.record_id} />}
+          overview={<ReviewSummary key={`${selected.record_id}-${summaryVersion}`} record={selected} />}
           reviewEvidence={<ReviewEvidence record={selected} />}
           actions={
             <>

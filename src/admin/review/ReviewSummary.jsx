@@ -55,14 +55,27 @@ function SummaryResult({ recordId, onRetry }) {
   );
 }
 
-export default function ReviewSummary({ recordId }) {
+export default function ReviewSummary({ record }) {
   const [attempt, setAttempt] = useState(0);
   const generate = () => setAttempt((current) => current + 1);
+  const treatmentReference = record.eligibility_evidence?.find(
+    (url) => typeof url === "string" && url.startsWith("https://"),
+  );
+
   return (
     <section className="detail-section review-summary" aria-labelledby="review-summary-heading">
       <h3 id="review-summary-heading">Notice overview</h3>
+      {record.oncology_eligibility === "eligible" && (
+        <div className="review-summary-oncology">
+          <p><strong>Direct cancer treatment</strong></p>
+          <p>{record.eligibility_reason || "The affected medicine has a verified cancer-treatment indication."}</p>
+          {treatmentReference && (
+            <a href={treatmentReference} target="_blank" rel="noreferrer">Verify the cancer-treatment indication</a>
+          )}
+        </div>
+      )}
       {attempt > 0
-        ? <SummaryResult key={attempt} recordId={recordId} onRetry={generate} />
+        ? <SummaryResult key={attempt} recordId={record.record_id} onRetry={generate} />
         : <button type="button" className="secondary-button" onClick={generate}>Generate AI overview</button>}
     </section>
   );

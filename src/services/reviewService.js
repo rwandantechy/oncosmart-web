@@ -13,6 +13,14 @@ export function getPendingReview(recordId, options) {
   return request(ENDPOINTS.reviewItem(recordId), { defaultError: REVIEW.loadError, ...options });
 }
 
+export function summarizeReview(recordId, signal) {
+  return request(ENDPOINTS.reviewSummary(recordId), {
+    method: "POST",
+    signal,
+    defaultError: "The notice summary could not be loaded.",
+  });
+}
+
 export function updateReview(recordId, fields, options) {
   return request(ENDPOINTS.reviewItem(recordId), {
     method: "PATCH",

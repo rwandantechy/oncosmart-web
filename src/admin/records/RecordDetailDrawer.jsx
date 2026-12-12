@@ -22,6 +22,7 @@ export default function RecordDetailDrawer({
   eyebrow = DETAIL_COPY.eyebrow,
   issues,
   issuesHeading,
+  overview,
   reviewEvidence,
   actions,
 }) {
@@ -69,6 +70,7 @@ export default function RecordDetailDrawer({
           <Skeleton lines={SKELETON_LINES.panel} />
         ) : (
           <>
+            {overview}
             <p className="detail-reason">
               {withFallback(record.reason, DETAIL_COPY.missingReason)}
             </p>

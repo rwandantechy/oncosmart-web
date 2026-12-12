@@ -16,6 +16,7 @@ export const ENDPOINTS = {
   researchAsk: `${API}/research/ask`,
   reviewPending: `${API}/review/pending`,
   reviewItem: (recordId) => `${API}/review/${encodeURIComponent(recordId)}`,
+  reviewSummary: (recordId) => `${API}/review/${encodeURIComponent(recordId)}/summary`,
   reviewApprove: (recordId) => `${API}/review/${encodeURIComponent(recordId)}/approve`,
   reviewReject: (recordId) => `${API}/review/${encodeURIComponent(recordId)}/reject`,
   authRegister: `${API}/auth/register`,

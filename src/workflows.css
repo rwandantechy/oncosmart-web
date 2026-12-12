@@ -236,6 +236,13 @@
 .notice-pack-details dd { color: var(--color-text-detail); overflow-wrap: anywhere; }
 .notice-pack-details > p { white-space: pre-line; }
 .notice-pack-details .secondary-button { margin-top: 0.75rem; min-height: 42px; border-radius: 0.35rem; }
+.review-summary { background: var(--color-teal-surface-accent); padding: 1rem; border: 0; border-radius: 0.45rem; }
+.review-summary-result { display: grid; gap: 0.65rem; }
+.review-summary-result .review-summary-source { font-size: 0.8rem; }
+.review-summary-result dl { display: grid; gap: 0.6rem; }
+.review-summary-result dt { font-weight: 700; color: var(--color-heading); }
+.review-summary-result dd { white-space: pre-line; overflow-wrap: anywhere; }
+.review-summary-result a { justify-self: start; text-decoration: underline; }
 .notice-context { display: grid; gap: 0.85rem; }
 .notice-context-panel h2 { font-weight: 750; font-size: 1rem; }
 .notice-context-panel a { display: inline-block; margin-top: 0.65rem; }

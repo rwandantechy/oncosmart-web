@@ -1,70 +1,89 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { coverage, marketMatches } from "../services/productService";
 import { formatDate } from "../utils/date";
 
-export function MarketMatches({ recordId }) {
-  const [open, setOpen] = useState(false);
-  const [rows, setRows] = useState(null);
-  const [error, setError] = useState("");
+function DisclosureData({ load, loadingText, errorText, children }) {
+  const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    if (!open) return undefined;
     const controller = new AbortController();
-    marketMatches(recordId, controller.signal).then(setRows).catch((failure) => {
-      if (failure.name !== "AbortError") setError(failure.message);
+    load(controller.signal).then((rows) => {
+      if (!controller.signal.aborted) setResult(Array.isArray(rows) ? { rows } : { failed: true });
+    }).catch(() => {
+      if (!controller.signal.aborted) setResult({ failed: true });
     });
     return () => controller.abort();
-  }, [recordId, open, attempt]);
+  }, [load, attempt]);
 
+  if (result?.failed) return (
+    <div className="public-disclosure-message">
+      <p role="alert">{errorText}</p>
+      <button type="button" className="secondary-button" onClick={() => {
+        setResult(null);
+        setAttempt((current) => current + 1);
+      }}>Try again</button>
+    </div>
+  );
+  return result ? children(result.rows) : <p role="status">{loadingText}</p>;
+}
+
+export function MarketMatches({ recordId }) {
+  const [open, setOpen] = useState(false);
+  const load = useCallback((signal) => marketMatches(recordId, signal), [recordId]);
   return (
-    <div>
-      <button type="button" className="secondary-button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Check market registrations
-      </button>
+    <details className="notice-pack-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Registrations in other markets</summary>
       {open && (
-        <div className="product-stack product-match-panel" aria-live="polite">
-          {error ? <p>{error} <button type="button" className="reset-button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button></p>
-            : rows === null ? <p>Checking verified registrations…</p>
-            : rows.length === 0 ? <p>No verified cross-market registrations are on file for this notice.</p>
-            : <ul>{rows.map((row) => <li key={`${row.country}-${row.registration_number}`}>
-              <strong>{row.message}</strong><br />
-              <a href={row.registry_url} target="_blank" rel="noreferrer">{row.brand} · {row.registration_number}</a>
-              {" · Checked "}{formatDate(row.checked_on)}
-            </li>)}</ul>}
+        <div className="public-disclosure-message">
+          <DisclosureData key={recordId} load={load} loadingText="Looking up verified registrations…"
+            errorText="Registration evidence is temporarily unavailable.">
+            {(rows) => rows.length ? (
+              <>
+                <p>These entries show registration. Local regulatory action and affected lots require separate evidence.</p>
+                <ul className="public-evidence-list">
+                  {rows.map((row) => (
+                    <li key={`${row.country}:${row.registration_number}`}>
+                      <strong>{row.country}</strong>
+                      <a href={row.registry_url} target="_blank" rel="noreferrer">
+                        {row.brand} · {row.registration_number}
+                      </a>
+                      {row.checked_on && <small>Registry checked {formatDate(row.checked_on)}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : <p>No verified registrations are on file for this notice. Status in other markets is unknown here.</p>}
+          </DisclosureData>
         </div>
       )}
-    </div>
+    </details>
   );
 }
 
 export function SourceCoverage() {
   const [open, setOpen] = useState(false);
-  const [rows, setRows] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const controller = new AbortController();
-    setFailed(false);
-    coverage(controller.signal).then(setRows).catch((failure) => {
-      if (failure.name !== "AbortError") setFailed(true);
-    });
-    return () => controller.abort();
-  }, [open]);
-
   return (
     <details className="card product-coverage" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Sources and dates covered</summary>
-      {failed ? <p role="status">Coverage is temporarily unavailable. Close and reopen this panel to retry.</p>
-        : !rows ? <p role="status">Loading source coverage…</p>
-        : <ul>{rows.map((source) => (
-          <li key={source.id}>
-            <strong>{source.name}</strong> · {source.published_count} published
-            {source.latest_publication ? ` · Latest notice ${formatDate(source.latest_publication)}` : ""}
-            {source.last_success_at ? ` · Last collected ${formatDate(source.last_success_at)}` : " · Collection date pending"}
-            {source.last_result === "failed" ? " · Latest collection failed" : ""}
-          </li>
-        ))}</ul>}
+      {open && (
+        <DisclosureData load={coverage} loadingText="Loading source coverage…"
+          errorText="Source coverage is temporarily unavailable.">
+          {(rows) => rows.length ? (
+            <ul className="public-evidence-list">
+              {rows.map((source) => (
+                <li key={source.id}>
+                  <strong>{source.name}</strong>
+                  <small>{source.published_count} published</small>
+                  {source.latest_publication && <small>Latest notice {formatDate(source.latest_publication)}</small>}
+                  {source.last_success_at && <small>Last collected {formatDate(source.last_success_at)}</small>}
+                  {source.last_result === "failed" && <small>Latest collection failed</small>}
+                </li>
+              ))}
+            </ul>
+          ) : <p>Source coverage is unavailable.</p>}
+        </DisclosureData>
+      )}
     </details>
   );
 }

@@ -1,4 +1,6 @@
 /* Public lookup and reporting */
+.site-header ~ main { scroll-margin-top: 5rem; }
+.content-page h1 { margin-bottom: 0.5rem; }
 .notice-directory {
   width: min(100% - 2 * var(--page-gutter), 1140px);
   padding-block: clamp(1.5rem, 4vw, 3.5rem) 3rem;
@@ -48,6 +50,7 @@
   box-shadow: 0 0 0 3px var(--color-teal-focus-glow);
 }
 .notice-search-input input { min-height: 48px; font-size: 1rem; }
+.notice-search-input input { min-width: 0; }
 .notice-search-form .search-button, .concern-actions .search-button {
   border-radius: 0.6rem;
   min-height: 48px;
@@ -161,6 +164,12 @@
 }
 .notice-filter-fields :is(select, input) { margin-top: 0.35rem; }
 .notice-filter-fields select { appearance: auto; text-overflow: ellipsis; }
+.notice-filter-fields :is(input, select):focus-visible,
+.local-market-field select:focus-visible,
+.concern-page :is(input, textarea):focus-visible {
+  outline: 2px solid var(--color-teal-rule);
+  outline-offset: 2px;
+}
 .notice-directory-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.38fr);
@@ -174,7 +183,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-height: 3.2rem;
   margin-bottom: 0.75rem;
 }
 .notice-results-heading h2 { font-size: 1.45rem; font-weight: 750; margin: 0; scroll-margin-top: 7rem; }
@@ -235,7 +243,19 @@
 .notice-pack-details dt { font-weight: 700; }
 .notice-pack-details dd { color: var(--color-text-detail); overflow-wrap: anywhere; }
 .notice-pack-details > p { white-space: pre-line; }
-.notice-pack-details .secondary-button { margin-top: 0.75rem; min-height: 42px; border-radius: 0.35rem; }
+.public-disclosure-message .secondary-button { margin-block: 0.6rem; }
+.public-evidence-list { display: grid; gap: 0.6rem; margin-block: 0.65rem; }
+.public-evidence-list li {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  padding: 0.65rem;
+  border: 1px solid var(--color-border-detail);
+  border-radius: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.public-evidence-list a { text-decoration: underline; }
+.public-evidence-list small { color: var(--color-text-detail); }
 .review-summary { background: var(--color-teal-surface-accent); padding: 1rem; border: 0; border-radius: 0.45rem; }
 .review-summary-oncology { margin-block: 0.65rem 0.85rem; }
 .review-summary-oncology a { display: inline-block; margin-top: 0.25rem; text-decoration: underline; }
@@ -246,10 +266,13 @@
 .review-summary-result dd { white-space: pre-line; overflow-wrap: anywhere; }
 .review-summary-result a { justify-self: start; text-decoration: underline; }
 .notice-context { display: grid; gap: 0.85rem; }
+.notice-context .product-coverage { margin: 0; }
+.notice-context .product-coverage summary { padding-block: 0.4rem; }
 .notice-context-panel h2 { font-weight: 750; font-size: 1rem; }
 .notice-context-panel a { display: inline-block; margin-top: 0.65rem; }
 .concern-page { max-width: 67rem; padding-top: clamp(1.5rem, 4vw, 3rem); }
 .concern-heading { margin-bottom: 0.35rem; }
+.concern-heading h1, .concern-receipt h2 { scroll-margin-top: 5rem; }
 .concern-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.37fr);
@@ -322,7 +345,11 @@
   cursor: pointer;
 }
 .concern-photos small { color: var(--color-text-detail); font-weight: 400; }
-.concern-form .concern-error { padding: 0.75rem; background: var(--color-error-surface); }
+.concern-form .concern-error {
+  padding: 0.75rem;
+  background: var(--color-error-surface);
+  scroll-margin-top: 5rem;
+}
 .concern-page .product-form .product-check { align-items: flex-start; font-weight: 500; }
 .concern-page .product-check input { flex: 0 0 auto; width: 1rem; height: 1rem; margin-top: 0.2rem; }
 .concern-receipt {

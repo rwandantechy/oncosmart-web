@@ -44,11 +44,15 @@ export default function useAuthForm(mode) {
 
   async function submit(event) {
     event.preventDefault();
-    if (!isReady(mode, form) || loading) return;
+    if (loading || status) return;
     setError("");
     setStatus("");
     if (mode === AUTH_MODES.signup && form.password !== form.confirmPassword) {
       setError(AUTH_SHARED.mismatchError);
+      return;
+    }
+    if (!isReady(mode, form)) {
+      setError("Check that all fields are complete and valid.");
       return;
     }
     setLoading(true);
@@ -76,7 +80,6 @@ export default function useAuthForm(mode) {
     status,
     error,
     loading,
-    ready: isReady(mode, form),
     updateField,
     submit,
   };

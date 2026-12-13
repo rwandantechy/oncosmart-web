@@ -34,6 +34,7 @@ export const ANCHORS = Object.fromEntries(
 
 export const PAGES = {
   home: "home",
+  notFound: "notFound",
   about: "about",
   learn: "learn",
   healthProfessionals: "healthProfessionals",
@@ -51,6 +52,7 @@ export const PAGES = {
 };
 
 const PAGE_BY_PATH = {
+  [ROUTES.home]: PAGES.home,
   [ROUTES.about]: PAGES.about,
   [ROUTES.learn]: PAGES.learn,
   [ROUTES.healthProfessionals]: PAGES.healthProfessionals,
@@ -79,7 +81,8 @@ export const PAGES_REQUIRING_SESSION = [
 ];
 
 export function pageForPath(pathname) {
-  return PAGE_BY_PATH[pathname] || PAGES.home;
+  const path = pathname.replace(/\/+$/, "") || ROUTES.home;
+  return PAGE_BY_PATH[path] || PAGES.notFound;
 }
 
 /** Sign-in URL that reopens `pathname` afterwards. */

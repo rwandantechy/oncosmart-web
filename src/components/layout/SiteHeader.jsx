@@ -1,17 +1,27 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ASSETS } from "../../config/assets";
 import { ROUTES } from "../../config/routes";
 import { BRAND, SITE_NAV, SITE_NAV_LABEL } from "../../content/site";
 import Icon from "../Icon";
 
 export default function SiteHeader({ compact = false }) {
-  const path = window.location.pathname;
+  const path = window.location.pathname.replace(/\/+$/, "") || ROUTES.home;
   const [menuOpen, setMenuOpen] = useState(false);
   const toggle = useRef(null);
+  const header = useRef(null);
   const navigationId = useId();
 
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    function closeOutside(event) {
+      if (!header.current?.contains(event.target)) setMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [menuOpen]);
+
   return (
-    <header className={`site-header${compact ? " compact-header" : ""}`}>
+    <header ref={header} className={`site-header${compact ? " compact-header" : ""}`}>
       <div className="container header-inner" onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
       }} onKeyDown={(event) => {

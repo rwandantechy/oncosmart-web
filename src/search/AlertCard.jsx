@@ -37,8 +37,8 @@ export default function AlertCard({ alert }) {
         {alert.more_info
           ? <p>{alert.more_info}</p>
           : <p>No additional pack or lot details are available in this record.</p>}
-        <MarketMatches recordId={alert.record_id} />
       </details>
+      <MarketMatches recordId={alert.record_id} />
     </article>
   );
 }

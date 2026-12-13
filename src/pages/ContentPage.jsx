@@ -11,7 +11,7 @@ export default function ContentPage({ page }) {
   return (
     <>
       <SiteHeader compact />
-      <main id={MAIN_CONTENT_ID} className="container content-page">
+      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="container content-page">
         <PageBreadcrumb current={heading} />
         <div className="hero-copy">
           <p className="eyebrow">{eyebrow}</p>
@@ -48,9 +48,6 @@ export default function ContentPage({ page }) {
           <p>{SEARCH_CALL_TO_ACTION.text}</p>
           <a className="inline-source-link" href={SEARCH_CALL_TO_ACTION.href}>
             {SEARCH_CALL_TO_ACTION.linkLabel}{" "}
-            <span className="external-arrow" aria-hidden="true">
-              ↗
-            </span>
           </a>
         </section>
         <p className="methodology">

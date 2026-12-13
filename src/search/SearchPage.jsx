@@ -57,7 +57,7 @@ export default function SearchPage() {
             <div className="notice-results-heading">
               <div>
                 <h2 id="notice-results-heading" ref={resultsHeading} tabIndex={-1}>{heading}</h2>
-                <p role="status">{loading ? "Loading notices…" : ""}</p>
+                <p className="sr-only" role="status">{loading ? "Loading notices…" : ""}</p>
               </div>
               {filtered && <button className="reset-button" type="button" onClick={clearSearch}>Clear search and filters</button>}
             </div>
@@ -74,7 +74,12 @@ export default function SearchPage() {
             )}
             <div className="notice-list" aria-busy={loading}>
               {loading
-                ? <Skeleton className="skeleton-card" lines={SKELETON_LINES.card} />
+                ? (
+                  <>
+                    <Skeleton className="notice-card notice-card-placeholder" lines={SKELETON_LINES.card} />
+                    <Skeleton className="notice-card notice-card-placeholder" lines={SKELETON_LINES.card} />
+                  </>
+                )
                 : items.map((alert) => <AlertCard key={alert.record_id} alert={alert} />)}
             </div>
             {items.length > 0 && (

@@ -30,7 +30,9 @@ export default function SiteHeader({ compact = false }) {
         toggle.current?.focus();
       }}>
         <a className="site-brand" href={ROUTES.home} aria-label={BRAND.publicHomeLabel}>
-          <img src={ASSETS.logo} alt={BRAND.publicName} />
+          <img src={ASSETS.publicLogo}
+            srcSet={`${ASSETS.publicLogoSmall} 128w, ${ASSETS.publicLogo} 192w`}
+            sizes="(max-width: 420px) 69px, 81px" width="192" height="124" alt={BRAND.publicName} />
         </a>
         <button className="site-menu-toggle" type="button" ref={toggle} aria-expanded={menuOpen}
           aria-controls={navigationId} onClick={() => setMenuOpen((open) => !open)}>

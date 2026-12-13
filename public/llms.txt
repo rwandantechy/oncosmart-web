@@ -1,0 +1,10 @@
+# EveryDoseMatters
+
+> Public directory of oncology medicine recalls and safety notices. Search by medicine name or active ingredient and follow the source links to the reporting regulator.
+
+## Public pages
+
+- [Search medicine alerts](https://notices.everydosematters.org/): Find notices and filter by country, regulator, or date.
+- [About EveryDoseMatters](https://notices.everydosematters.org/about): Learn about the project.
+- [For health professionals](https://notices.everydosematters.org/health-professionals): Find information and reporting guidance for health professionals.
+- [For patients](https://notices.everydosematters.org/patients): Find information for patients and caregivers.

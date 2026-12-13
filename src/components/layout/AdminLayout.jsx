@@ -5,6 +5,7 @@ import AccountMenu from "./AccountMenu";
 import AdminWarning from "./AdminWarning";
 import HeaderActions from "./HeaderActions";
 import WorkspaceNav from "./WorkspaceNav";
+import "./admin-fonts.css";
 
 export default function AdminLayout({ active, title, warning, children }) {
   return (

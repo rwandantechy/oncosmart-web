@@ -1,5 +1,4 @@
 import { lazy, Suspense } from "react";
-import AuthPage from "./auth/AuthPage";
 import RequireSession from "./auth/RequireSession";
 import SkipLink from "./components/layout/SkipLink";
 import SiteFooter from "./components/layout/SiteFooter";
@@ -11,11 +10,12 @@ import {
   ROUTES,
   pageForPath,
 } from "./config/routes";
-import ContentPage from "./pages/ContentPage";
 import { MAIN_CONTENT_ID } from "./content/states";
-import ConcernPage from "./product/ConcernPage";
 import SearchPage from "./search/SearchPage";
 
+const AuthPage = lazy(() => import("./auth/AuthPage"));
+const ConcernPage = lazy(() => import("./product/ConcernPage"));
+const ContentPage = lazy(() => import("./pages/ContentPage"));
 const CollectionToolsPage = lazy(() => import("./admin/CollectionToolsPage"));
 const DashboardPage = lazy(() => import("./admin/DashboardPage"));
 const DrugListPage = lazy(() => import("./admin/DrugListPage"));
@@ -84,7 +84,7 @@ export default function App() {
       </Suspense>
     </RequireSession>
   ) : (
-    view
+    <Suspense fallback={null}>{view}</Suspense>
   );
 
   return (

@@ -433,6 +433,17 @@
 .review-edit-disclosure { width: 100%; border-top: 1px solid var(--color-border-detail); }
 .review-edit-disclosure .review-edit-form { margin-bottom: 0.55rem; }
 .review-actions .review-btn { min-height: 42px; }
+.review-bulk-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-block: 0.75rem;
+}
+.review-bulk-controls p { margin-inline-end: auto; }
+.review-filter-controls { min-width: 0; border: 0; padding: 0; }
+.review-select-cell { width: 2.75rem; }
+.review-select-cell input { width: 1rem; height: 1rem; accent-color: var(--color-teal-deep); }
 
 @media (max-width: 760px) {
   .notice-directory-grid { grid-template-columns: 1fr; }
@@ -464,10 +475,10 @@
     padding: 0.8rem;
   }
   .review-queue-table tbody td { display: block; padding: 0; border: 0; }
-  .review-queue-table tbody td:nth-child(2),
-  .review-queue-table tbody td:nth-child(3),
+  .review-queue-table tbody .review-product-cell,
+  .review-queue-table tbody .review-issue-cell,
   .review-queue-table tbody td:last-child { width: 100%; }
-  .review-queue-table tbody td:nth-child(2) { order: -1; }
+  .review-queue-table tbody .review-product-cell { order: -1; }
   .review-queue-table .review-link { min-height: 42px; }
 }
 

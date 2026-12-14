@@ -75,7 +75,7 @@ export default function ReviewPage() {
             <p className="review-count" aria-live="polite">
               {queue.loading
                 ? REVIEW.busyLabel
-                : REVIEW.count(queue.queueTotal)}
+                : REVIEW.count(queue.activeTotal)}
             </p>
             <IconButton
               name="restart"
@@ -110,17 +110,17 @@ export default function ReviewPage() {
             />
           </fieldset>
         ) : null}
-        {!queue.loading && queue.total > 0 && (
+        {!queue.loading && queue.selectableTotal > 0 && (
           <div className="review-bulk-controls" role="group" aria-label="Bulk review actions">
             <p role="status">
               {bulkBusy
                 ? `Processed ${queue.bulkProgress.completed} of ${queue.bulkProgress.total} selected notices…`
                 : `${queue.selectedIds.size} selected`}
             </p>
-            {queue.total > 1 && (
+            {queue.selectableTotal > 1 && (
               <button type="button" className="secondary-button" onClick={queue.selectFiltered}
-                disabled={bulkBusy || queue.selectedIds.size === queue.total}>
-                Select all {queue.total} in this view
+                disabled={bulkBusy || queue.selectedIds.size === queue.selectableTotal}>
+                Select all {queue.selectableTotal} in this view
               </button>
             )}
             {queue.selectedIds.size > 0 && (
@@ -161,7 +161,7 @@ export default function ReviewPage() {
           overview={<ReviewSummary key={`${selected.record_id}-${summaryVersion}`} record={selected} />}
           reviewEvidence={<ReviewEvidence record={selected} />}
           actions={
-            <>
+            selected.status === "screened" ? null : <>
               <ErrorBanner message={queue.error} />
               <a className="secondary-button" href={`${ROUTES.adminAssistant}?${new URLSearchParams({ review: selected.record_id })}`}>
                 Ask about this notice

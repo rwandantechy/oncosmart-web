@@ -1,9 +1,12 @@
 import { ENDPOINTS } from "./endpoints";
-import { request } from "./httpClient";
+import { request, withQuery } from "./httpClient";
 import { REVIEW } from "../content/review";
 
-export function listPending(options) {
-  return request(ENDPOINTS.reviewPending, {
+export function listPending({ includeScreened, ...options } = {}) {
+  const url = includeScreened
+    ? withQuery(ENDPOINTS.reviewPending, { include_screened: true })
+    : ENDPOINTS.reviewPending;
+  return request(url, {
     defaultError: REVIEW.loadError,
     ...options,
   });

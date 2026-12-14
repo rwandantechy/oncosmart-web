@@ -57,10 +57,10 @@ export default function useReviewQueue() {
     setLoading(true);
     setError("");
     try {
-      const page = await listPending({ signal });
+      const page = await listPending({ signal, includeScreened: true });
       const pending = page.items || [];
       setItems(pending);
-      setSelectedIds((current) => new Set(pending.map((item) => item.record_id).filter((id) => current.has(id))));
+      setSelectedIds((current) => new Set(pending.filter((item) => item.status !== "screened" && current.has(item.record_id)).map((item) => item.record_id)));
     } catch (err) {
       if (err?.name === "AbortError") return;
       setError(err?.message || REVIEW.loadError);
@@ -77,7 +77,7 @@ export default function useReviewQueue() {
   }, [reload]);
 
   const groups = useMemo(() => {
-    const groups = { ready: [], evidence: [], excluded: [], all: [] };
+    const groups = { ready: [], evidence: [], unclear: [], excluded: [], all: [] };
     for (const item of items) {
       if (!matchesFilters(item, filters)) continue;
       groups.all.push(item);
@@ -214,6 +214,8 @@ export default function useReviewQueue() {
     items: filteredItems.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     total: filteredItems.length,
     queueTotal: items.length,
+    activeTotal: items.filter((item) => ["ready", "evidence"].includes(reviewView(item))).length,
+    selectableTotal: filteredItems.filter((item) => item.status !== "screened").length,
     counts: Object.fromEntries(Object.entries(groups).map(([key, records]) => [key, records.length])),
     view,
     selectView,
@@ -225,7 +227,9 @@ export default function useReviewQueue() {
     bulkProgress,
     selectedIds,
     selectNotices,
-    selectFiltered: () => selectNotices(filteredItems.map((item) => item.record_id), true),
+    selectFiltered: () => selectNotices(
+      filteredItems.filter((item) => item.status !== "screened").map((item) => item.record_id), true,
+    ),
     clearSelection: () => setSelectedIds(new Set()),
     rejectSelected,
     error,

@@ -7,6 +7,12 @@ const ICON_PATHS = {
       <rect x="14" y="14" width="6" height="6" rx="1" />
     </>
   ),
+  markets: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M4 12h16M12 4c2.5 2.2 3.5 5 3.5 8s-1 5.8-3.5 8c-2.5-2.2-3.5-5-3.5-8s1-5.8 3.5-8Z" />
+    </>
+  ),
   conversation: <path d="M6 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-5 4v-4H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 10h8" />,
   noticeReview: (
     <>

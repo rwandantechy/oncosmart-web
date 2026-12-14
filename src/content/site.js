@@ -21,6 +21,7 @@ export const WORKSPACE_SECTIONS = {
   overview: "overview",
   assistant: "assistant",
   review: "review",
+  crossMarket: "crossMarket",
   product: "product",
   collection: "collection",
   drugs: "drugs",
@@ -55,6 +56,13 @@ export const WORKSPACE_NAV_GROUPS = [
         compactLabel: "Review",
         href: ROUTES.adminReview,
         icon: "noticeReview",
+      },
+      {
+        id: WORKSPACE_SECTIONS.crossMarket,
+        label: "Cross-market review",
+        compactLabel: "Markets",
+        href: ROUTES.adminCrossMarket,
+        icon: "markets",
       },
       {
         id: WORKSPACE_SECTIONS.product,

@@ -40,7 +40,7 @@ export function MarketMatches({ recordId }) {
             errorText="Registration evidence is temporarily unavailable.">
             {(rows) => rows.length ? (
               <>
-                <p>These entries show registration. Local regulatory action and affected lots require separate evidence.</p>
+                <p>These entries show registration. Distribution, local regulatory action, and affected lots require separate evidence.</p>
                 <ul className="public-evidence-list">
                   {rows.map((row) => (
                     <li key={`${row.country}:${row.registration_number}`}>
@@ -48,7 +48,12 @@ export function MarketMatches({ recordId }) {
                       <a href={row.registry_url} target="_blank" rel="noreferrer">
                         {row.brand} · {row.registration_number}
                       </a>
+                      {row.licence_holder && <small>Licence holder {row.licence_holder}</small>}
+                      {row.manufacturer && <small>Manufacturer {row.manufacturer}</small>}
+                      {row.strength && <small>Strength {row.strength}</small>}
+                      {row.dosage_form && <small>Dosage form {row.dosage_form}</small>}
                       {row.checked_on && <small>Registry checked {formatDate(row.checked_on)}</small>}
+                      {row.confirmed_at && <small>Match confirmed {formatDate(row.confirmed_at)}</small>}
                     </li>
                   ))}
                 </ul>

@@ -1,12 +1,14 @@
 import AdminLayout from "../components/layout/AdminLayout";
-import DataScopeNote from "../components/layout/DataScopeNote";
+import Icon from "../components/Icon";
 import { ROUTES } from "../config/routes";
 import { ASSISTANT } from "../content/admin";
 import { WORKSPACE_SECTIONS } from "../content/site";
 import { formatDate } from "../utils/date";
 import AssistantComposer from "./assistant/AssistantComposer";
 import AssistantThread from "./assistant/AssistantThread";
+import AssistantWelcome from "./assistant/AssistantWelcome";
 import useResearchAssistant from "./assistant/useResearchAssistant";
+import "./assistant/assistant.css";
 
 export default function ResearchAssistantPage() {
   const reviewRecordId = new URLSearchParams(window.location.search).get("review");
@@ -26,75 +28,75 @@ export default function ResearchAssistantPage() {
     edit,
     stop,
   } = useResearchAssistant(reviewRecordId);
-  const aiReady = Boolean(health?.ai_available);
-
-  const statusLabel = health
-    ? aiReady
-      ? ASSISTANT.status.ready
-      : ASSISTANT.status.snapshot
-    : ASSISTANT.status.checking;
-  const statusClass = health
-    ? aiReady
-      ? ASSISTANT.status.availableClass
-      : ASSISTANT.status.fallbackClass
-    : ASSISTANT.status.checkingClass;
+  const hasConversation = messages.length > 0 || loading;
+  const awaitingNotice = Boolean(reviewRecordId && !selectedNotice);
+  const noticeDetails = selectedNotice && [
+    selectedNotice.source_org,
+    selectedNotice.source_recall_number,
+    selectedNotice.publish_date && formatDate(selectedNotice.publish_date),
+  ].filter(Boolean).join(" · ");
 
   return (
     <AdminLayout
       active={WORKSPACE_SECTIONS.assistant}
-      icon={ASSISTANT.icon}
       title={ASSISTANT.title}
-      warning={reviewRecordId ? {
-        strong: selectedNotice?.product_name || "Selected pending notice",
-        text: contextError || (selectedNotice ? [
-          selectedNotice.source_org,
-          selectedNotice.source_recall_number,
-          selectedNotice.publish_date && formatDate(selectedNotice.publish_date),
-          "Follow-up questions stay with this notice.",
-        ].filter(Boolean).join(" · ") : "Loading recall details…"),
-        linkLabel: "Back to notice review",
-        href: ROUTES.adminReview,
-      } : ASSISTANT.warning}
     >
-      <section className="assistant-page" aria-label={ASSISTANT.title}>
-        <div className="assistant-shell">
-          <div className="assistant-rail">
-            <div className={`assistant-status ${statusClass}`}>
-              <i />
-              <span>
-                {statusLabel}
-                <small>
-                  {aiReady ? ASSISTANT.status.groundedNote : ASSISTANT.status.readOnlyNote}
-                </small>
-              </span>
+      <section className="assistant-page research-assistant" aria-labelledby="assistant-topic">
+        <div className={`assistant-shell${hasConversation ? " assistant-shell--conversation" : ""}`}>
+          <header className={reviewRecordId ? "assistant-rail assistant-rail--review" : "assistant-rail"}>
+            <div className="assistant-topic">
+              <h2 id="assistant-topic">
+                {reviewRecordId ? selectedNotice?.product_name || "Selected notice" : "Ask about medicine notices"}
+              </h2>
+              {reviewRecordId ? (
+                <p role={contextError ? "alert" : undefined}>
+                  {contextError || (selectedNotice ? noticeDetails || "Pending review" : "Loading recall details…")}
+                </p>
+              ) : <p>{ASSISTANT.welcome.intro}</p>}
+              {health && !health.ai_available && <p className="assistant-status" role="status">{ASSISTANT.status.snapshot}</p>}
             </div>
-            {messages.length > 0 ? (
-              <button type="button" className="thread-reset" onClick={startOver}>
-                {ASSISTANT.actions.startOver}
-              </button>
-            ) : null}
-          </div>
+            <div className="assistant-controls">
+              {reviewRecordId && <a href={ROUTES.adminReview}><Icon name="chevronLeft" /> Notice review</a>}
+              {hasConversation && (
+                <button type="button" className="thread-reset" onClick={startOver}>
+                  {ASSISTANT.actions.startOver}
+                </button>
+              )}
+            </div>
+          </header>
 
-          <AssistantThread
-            suggestions={reviewRecordId ? ASSISTANT.reviewSuggestions : ASSISTANT.suggestions}
-            messages={messages}
-            loading={loading}
-            onSuggestion={askText}
-            onEdit={edit}
-            onRemove={remove}
-          />
+          {hasConversation && (
+            <AssistantThread
+              messages={messages}
+              loading={loading}
+              onSuggestion={askText}
+              onEdit={edit}
+              onRemove={remove}
+            />
+          )}
 
           <AssistantComposer
             question={question}
             loading={loading}
+            unavailable={awaitingNotice}
+            reviewingNotice={Boolean(reviewRecordId)}
             onQuestionChange={setQuestion}
             onSubmit={ask}
             onStop={stop}
             onClearDraft={clearDraft}
           />
+          {!hasConversation && !awaitingNotice && (
+            <AssistantWelcome
+              suggestions={reviewRecordId ? ASSISTANT.reviewSuggestions : ASSISTANT.suggestions}
+              onSelect={askText}
+            />
+          )}
         </div>
+        <details id={ASSISTANT.scope.id} className="assistant-scope">
+          <summary>{ASSISTANT.scope.title}</summary>
+          <p>{ASSISTANT.scope.text}</p>
+        </details>
       </section>
-      <DataScopeNote {...ASSISTANT.scope} />
     </AdminLayout>
   );
 }

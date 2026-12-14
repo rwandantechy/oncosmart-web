@@ -16,6 +16,7 @@ import SearchPage from "./search/SearchPage";
 const AuthPage = lazy(() => import("./auth/AuthPage"));
 const ConcernPage = lazy(() => import("./product/ConcernPage"));
 const ContentPage = lazy(() => import("./pages/ContentPage"));
+const CrossMarketPage = lazy(() => import("./admin/CrossMarketPage"));
 const CollectionToolsPage = lazy(() => import("./admin/CollectionToolsPage"));
 const DashboardPage = lazy(() => import("./admin/DashboardPage"));
 const DrugListPage = lazy(() => import("./admin/DrugListPage"));
@@ -61,6 +62,7 @@ const PAGE_VIEWS = {
   [PAGES.flagConcern]: () => <ConcernPage />,
   [PAGES.adminProduct]: () => <ProductWorkspace />,
   [PAGES.adminReview]: () => <ReviewPage />,
+  [PAGES.adminCrossMarket]: () => <CrossMarketPage />,
   [PAGES.adminCollection]: () => <CollectionToolsPage />,
   [PAGES.adminDrugs]: () => <DrugListPage />,
   [PAGES.adminSettings]: () => <SettingsPage />,

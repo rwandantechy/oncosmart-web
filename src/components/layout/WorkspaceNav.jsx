@@ -3,7 +3,12 @@ import { ADMIN_ROLE } from "../../config/auth";
 import { WORKSPACE_NAV_GROUPS, WORKSPACE_NAV_LABEL, WORKSPACE_SECTIONS } from "../../content/site";
 import Icon from "../Icon";
 
-const adminSections = new Set([WORKSPACE_SECTIONS.review, WORKSPACE_SECTIONS.product, WORKSPACE_SECTIONS.collection]);
+const adminSections = new Set([
+  WORKSPACE_SECTIONS.review,
+  WORKSPACE_SECTIONS.crossMarket,
+  WORKSPACE_SECTIONS.product,
+  WORKSPACE_SECTIONS.collection,
+]);
 const mobileSections = new Set([WORKSPACE_SECTIONS.overview, WORKSPACE_SECTIONS.review, WORKSPACE_SECTIONS.product]);
 
 function NavLink({ item, active }) {

@@ -44,6 +44,15 @@ function SummaryResult({ recordId, onRetry }) {
 
   return (
     <div className="review-summary-result" aria-live="polite">
+      {summary.medicine_use && (
+        <div className="review-summary-oncology">
+          <p><strong>What this medicine is used for</strong></p>
+          <p>{summary.medicine_use.remark}</p>
+          <a href={summary.medicine_use.source_url} target="_blank" rel="noreferrer">
+            Verify the medicine’s use
+          </a>
+        </div>
+      )}
       <p className="review-summary-source">{sourceLabel}</p>
       <p>{summary.overview}</p>
       {details.length > 0 && (

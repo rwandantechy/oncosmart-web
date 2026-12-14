@@ -30,14 +30,17 @@ function SummaryResult({ recordId, onRetry }) {
   }
   if (!summary) return <p role="status">Preparing an overview…</p>;
 
+  const fromOfficialSource = summary.source_scope !== "saved_record";
   const details = [
-    [summary.generated ? "What is affected" : "Saved product details", summary.affected],
+    [summary.generated || fromOfficialSource ? "What is affected" : "Saved product details", summary.affected],
+    ["Reported distribution", summary.distribution],
+    ["Recall status", summary.recall_status],
     ["Regulator instructions", summary.instructions],
     ["Open questions", summary.uncertainty],
   ].filter(([, value]) => value);
-  const sourceLabel = summary.generated
-    ? SOURCE_LABELS[summary.source_scope]
-    : "AI overview unavailable. Showing the saved notice details.";
+  let sourceLabel = "AI overview unavailable. Saved details may appear in the original language.";
+  if (summary.generated) sourceLabel = SOURCE_LABELS[summary.source_scope];
+  else if (fromOfficialSource) sourceLabel = "Facts from the official record. AI overview unavailable.";
 
   return (
     <div className="review-summary-result" aria-live="polite">
@@ -58,7 +61,10 @@ function SummaryResult({ recordId, onRetry }) {
         </div>
       )}
       {summary.source_url && (
-        <a href={summary.source_url} target="_blank" rel="noreferrer">Read the official notice</a>
+        <a href={summary.source_url} target="_blank" rel="noreferrer">Open the official source</a>
+      )}
+      {!summary.generated && summary.ai_unavailable !== "disabled" && (
+        <button type="button" className="secondary-button" onClick={onRetry}>Retry AI overview</button>
       )}
     </div>
   );

@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+import { summarizeReview } from "../../services/reviewService";
+
+const SOURCE_LABELS = {
+  official_source: "AI overview based on the official source.",
+  excerpt: "AI overview based on an excerpt from the official source.",
+  saved_record: "AI overview based on the saved record. Check the original notice for the full details.",
+};
+
+function SummaryResult({ recordId, onRetry }) {
+  const [summary, setSummary] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    summarizeReview(recordId, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setSummary(result);
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, [recordId]);
+
+  if (error) {
+    return <>
+      <p role="alert">{error}</p>
+      <button type="button" className="secondary-button" onClick={onRetry}>Try again</button>
+    </>;
+  }
+  if (!summary) return <p role="status">Preparing an overview…</p>;
+
+  const details = [
+    [summary.generated ? "What is affected" : "Saved product details", summary.affected],
+    ["Regulator instructions", summary.instructions],
+    ["Open questions", summary.uncertainty],
+  ].filter(([, value]) => value);
+  const sourceLabel = summary.generated
+    ? SOURCE_LABELS[summary.source_scope]
+    : "AI overview unavailable. Showing the saved notice details.";
+
+  return (
+    <div className="review-summary-result" aria-live="polite">
+      <p className="review-summary-source">{sourceLabel}</p>
+      <p>{summary.overview}</p>
+      {details.length > 0 && (
+        <dl>{details.map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}</dl>
+      )}
+      {summary.source_url && (
+        <a href={summary.source_url} target="_blank" rel="noreferrer">Read the official notice</a>
+      )}
+    </div>
+  );
+}
+
+export default function ReviewSummary({ recordId }) {
+  const [attempt, setAttempt] = useState(0);
+  const generate = () => setAttempt((current) => current + 1);
+  return (
+    <section className="detail-section review-summary" aria-labelledby="review-summary-heading">
+      <h3 id="review-summary-heading">Notice overview</h3>
+      {attempt > 0
+        ? <SummaryResult key={attempt} recordId={recordId} onRetry={generate} />
+        : <button type="button" className="secondary-button" onClick={generate}>Generate AI overview</button>}
+    </section>
+  );
+}

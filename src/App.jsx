@@ -1,4 +1,5 @@
 import CollectionToolsPage from "./admin/CollectionToolsPage";
+import CrossMarketPage from "./admin/CrossMarketPage";
 import DashboardPage from "./admin/DashboardPage";
 import DrugListPage from "./admin/DrugListPage";
 import ResearchAssistantPage from "./admin/ResearchAssistantPage";
@@ -42,6 +43,7 @@ const PAGE_VIEWS = {
   [PAGES.flagConcern]: () => <ConcernPage />,
   [PAGES.adminProduct]: () => <ProductWorkspace />,
   [PAGES.adminReview]: () => <ReviewPage />,
+  [PAGES.adminCrossMarket]: () => <CrossMarketPage />,
   [PAGES.adminCollection]: () => <CollectionToolsPage />,
   [PAGES.adminDrugs]: () => <DrugListPage />,
   [PAGES.adminSettings]: () => <SettingsPage />,

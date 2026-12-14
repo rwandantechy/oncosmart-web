@@ -2,38 +2,78 @@ import { useEffect, useState } from "react";
 import { coverage, marketMatches } from "../services/productService";
 import { formatDate } from "../utils/date";
 
-export function MarketMatches({ recordId }) {
-  const [open, setOpen] = useState(false);
+function RegistrationResults({ recordId }) {
   const [rows, setRows] = useState(null);
-  const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!open) return undefined;
     const controller = new AbortController();
-    marketMatches(recordId, controller.signal).then(setRows).catch((failure) => {
-      if (failure.name !== "AbortError") setError(failure.message);
-    });
+    marketMatches(recordId, controller.signal)
+      .then((matches) => {
+        if (!controller.signal.aborted) setRows(matches);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
     return () => controller.abort();
-  }, [recordId, open, attempt]);
+  }, [recordId, attempt]);
+
+  if (failed) {
+    return <p>Registration evidence is temporarily unavailable.{" "}
+      <button type="button" className="reset-button" onClick={() => {
+        setFailed(false);
+        setAttempt((current) => current + 1);
+      }}>Try again</button>
+    </p>;
+  }
+  if (rows === null) return <p>Loading verified registration links…</p>;
+  if (rows.length === 0) {
+    return <p>No verified registration links are on file for this notice. Registration status in other markets is unknown here.</p>;
+  }
 
   return (
-    <div>
-      <button type="button" className="secondary-button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Check market registrations
-      </button>
+    <>
+      <p>These records verify product registration. Local regulatory actions, distribution and affected lots require separate evidence.</p>
+      <ul className="registration-list">
+        {rows.map((row) => {
+          const fields = [
+            ["Brand", row.brand],
+            ["Licence holder", row.licence_holder],
+            ["Manufacturer", row.manufacturer],
+            ["Strength", row.strength],
+            ["Dosage form", row.dosage_form],
+            ["Registry checked", row.checked_on && formatDate(row.checked_on)],
+            ["Match confirmed", row.confirmed_at && formatDate(row.confirmed_at)],
+          ].filter(([, value]) => value);
+
+          return (
+            <li key={`${row.country}:${row.registration_number}`}>
+              <h4>{row.country}</h4>
+              <dl>{fields.map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}</dl>
+              <a href={row.registry_url} target="_blank" rel="noreferrer">
+                Registry entry {row.registration_number}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+export function MarketMatches({ recordId }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="notice-pack-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Registrations in other markets</summary>
       {open && (
-        <div className="product-stack product-match-panel" aria-live="polite">
-          {error ? <p>{error} <button type="button" className="reset-button" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Try again</button></p>
-            : rows === null ? <p>Checking verified registrations…</p>
-            : rows.length === 0 ? <p>No verified cross-market registrations are on file for this notice.</p>
-            : <ul>{rows.map((row) => <li key={`${row.country}-${row.registration_number}`}>
-              <strong>{row.message}</strong><br />
-              <a href={row.registry_url} target="_blank" rel="noreferrer">{row.brand} · {row.registration_number}</a>
-              {" · Checked "}{formatDate(row.checked_on)}
-            </li>)}</ul>}
+        <div className="product-match-panel" aria-live="polite">
+          <RegistrationResults key={recordId} recordId={recordId} />
         </div>
       )}
-    </div>
+    </details>
   );
 }
 

@@ -16,6 +16,7 @@ export const ENDPOINTS = {
   researchAsk: `${API}/research/ask`,
   reviewPending: `${API}/review/pending`,
   reviewItem: (recordId) => `${API}/review/${encodeURIComponent(recordId)}`,
+  reviewSummary: (recordId) => `${API}/review/${encodeURIComponent(recordId)}/summary`,
   reviewApprove: (recordId) => `${API}/review/${encodeURIComponent(recordId)}/approve`,
   reviewReject: (recordId) => `${API}/review/${encodeURIComponent(recordId)}/reject`,
   authRegister: `${API}/auth/register`,
@@ -26,4 +27,10 @@ export const ENDPOINTS = {
   adminToolRun: (toolId) => `${API}/admin/tools/${encodeURIComponent(toolId)}/run`,
   adminAi: `${API}/admin/ai`,
   drugs: `${API}/drugs`,
+  crossMarketCandidates: (recordId) => `${API}/admin/crossmarket/alerts/${encodeURIComponent(recordId)}/candidates`,
+  crossMarketExtraction: (recordId) => `${API}/admin/crossmarket/alerts/${encodeURIComponent(recordId)}/extraction`,
+  crossMarketAssessment: (recordId) => `${API}/admin/crossmarket/alerts/${encodeURIComponent(recordId)}/assessment`,
+  crossMarketLink: (recordId, otherId) =>
+    `${API}/admin/crossmarket/alerts/${encodeURIComponent(recordId)}/links/${encodeURIComponent(otherId)}`,
+  crossMarketLots: `${API}/admin/crossmarket/lots`,
 };

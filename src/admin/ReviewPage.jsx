@@ -13,6 +13,7 @@ import ReviewActions from "./review/ReviewActions";
 import ReviewEditForm from "./review/ReviewEditForm";
 import ReviewEvidence from "./review/ReviewEvidence";
 import ReviewFilters from "./review/ReviewFilters";
+import ReviewSummary from "./review/ReviewSummary";
 import ReviewTable from "./review/ReviewTable";
 import { REVIEW_VIEWS, reviewView } from "./review/triage";
 import useReviewQueue from "./review/useReviewQueue";
@@ -22,6 +23,7 @@ export default function ReviewPage() {
   const [selected, setSelected] = useState(null);
   const [feedback, setFeedback] = useState("");
   const [dirty, setDirty] = useState(false);
+  const [summaryVersion, setSummaryVersion] = useState(0);
 
   async function runAction(action, message) {
     const id = selected?.record_id;
@@ -38,6 +40,7 @@ export default function ReviewPage() {
     const updated = await queue.save(selected.record_id, fields);
     if (updated) {
       setSelected(updated);
+      setSummaryVersion((version) => version + 1);
       setDirty(false);
     }
   }
@@ -116,6 +119,7 @@ export default function ReviewPage() {
           issues={(selected.validation_errors || []).map((issue) => REVIEW.issueLabel(issue))}
           issuesHeading={REVIEW.issuesHeading}
           onClose={() => { if (!queue.busyId) setSelected(null); }}
+          overview={<ReviewSummary key={`${selected.record_id}-${summaryVersion}`} recordId={selected.record_id} />}
           reviewEvidence={<ReviewEvidence record={selected} />}
           actions={
             <>

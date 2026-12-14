@@ -1,27 +1,24 @@
 import { useEffect, useRef } from "react";
 import Icon from "../../components/Icon";
 import { ASSISTANT } from "../../content/admin";
-import AssistantWelcome from "./AssistantWelcome";
 import ChatExchange from "./ChatExchange";
 
 export default function AssistantThread({
   messages,
-  suggestions,
   loading,
   onSuggestion,
   onEdit,
   onRemove,
 }) {
-  const endRef = useRef(null);
+  const threadRef = useRef(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const thread = threadRef.current;
+    thread.scrollTop = thread.scrollHeight;
   }, [messages, loading]);
 
   return (
-    <div className="assistant-thread" aria-live="polite">
-      {!messages.length && !loading ? <AssistantWelcome suggestions={suggestions} onSelect={onSuggestion} /> : null}
-
+    <div ref={threadRef} className="assistant-thread" aria-label="Conversation" role="log" tabIndex={0}>
       {messages.map((message) => (
         <ChatExchange
           key={message.id}
@@ -47,7 +44,6 @@ export default function AssistantThread({
           </div>
         </div>
       ) : null}
-      <div ref={endRef} />
     </div>
   );
 }

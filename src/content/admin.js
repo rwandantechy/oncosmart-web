@@ -1,4 +1,4 @@
-import { ANCHORS, ANCHOR_IDS } from "../config/routes";
+import { ANCHOR_IDS } from "../config/routes";
 import { TIMELINE_MONTHS_VISIBLE } from "../config/ui";
 
 export const OVERVIEW = {
@@ -100,36 +100,17 @@ export const RECORD_DETAIL_FIELDS = [
 
 export const ASSISTANT = {
   title: "Ask",
-  icon: "assistant",
-  warning: {
-    strong: "Imported notices",
-    text: "Ask about published notices or, with admin access, the pending review queue.",
-    linkLabel: "About these records",
-    href: ANCHORS.assistantScope,
-  },
-  hero: {
-    heading: "Ask about the notices on file",
-    intro: "Talk through products, regulators, countries, or dates in this workspace.",
-  },
   status: {
-    checking: "Checking…",
-    ready: "Ready to chat",
-    snapshot: "Notices only",
-    groundedNote: "Grounded in imported records",
-    readOnlyNote: "Grounded in imported records",
-    availableClass: "available",
-    fallbackClass: "fallback",
-    checkingClass: "checking",
+    snapshot: "Limited mode · Answers use the records on file",
   },
   welcome: {
-    greeting: "What would you like to know?",
-    intro: "Ask about a medicine notice, missing evidence, or the steps needed to review it.",
-    startersLabel: "Or start with one of these",
+    intro: "Explore published notices by medicine, regulator, country, or date.",
+    startersLabel: "Suggested questions",
   },
   suggestions: [
-    "What’s the latest notice on file?",
-    "Which regulators show up most often?",
-    "Which countries are named in these notices?",
+    "Summarize the latest published notice.",
+    "What does the workspace have on trastuzumab?",
+    "Which regulators issued the most notices?",
   ],
   reviewSuggestions: [
     "Summarize this notice and why it was flagged for review.",
@@ -157,11 +138,9 @@ export const ASSISTANT = {
     clearDraft: "Clear",
   },
   composer: {
-    placeholder: "Ask about a medicine, regulator, country, or date…",
-    fieldLabel: "Message the research assistant",
+    placeholder: "e.g. Which recalls affected paclitaxel?",
     sendLabel: "Send",
     hint: "Enter to send · Shift+Enter for a new line",
-    disclaimer: "Always check the original notice before drawing conclusions.",
   },
   unreachableAnswer: {
     answer: "I couldn’t prepare an answer just now. Please try again.",
@@ -171,6 +150,6 @@ export const ASSISTANT = {
     id: ANCHOR_IDS.assistantScope,
     title: "About these records",
     text:
-      "Answers are limited to the notices already on file. They are not clinical advice. They cannot tell you how common a problem is, whether a medicine caused it, or whether a medicine is safe.",
+      "Verify product details against the original regulator notice. For clinical decisions, rely on the regulator’s instructions and your local guidance.",
   },
 };

@@ -1392,6 +1392,11 @@ a {
   );
   --admin-inset: calc(var(--sidebar-width) - 2px + var(--admin-slack));
 }
+.admin-shell.admin-shell--menu-collapsed {
+  --sidebar-width: 0px;
+  --admin-inset: var(--admin-slack);
+  --admin-mobile-bottom-padding: 2.5rem;
+}
 .admin-shell .panel,
 .admin-shell .metric-card {
   border-color: var(--admin-rule);
@@ -1438,6 +1443,9 @@ a {
   box-sizing: border-box;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 8px 0 28px rgba(4, 14, 34, 0.18);
+}
+.admin-sidebar[hidden] {
+  display: none;
 }
 
 /* Zone 1 — brand (logo asset already includes campaign tagline) */
@@ -1778,6 +1786,26 @@ a {
   display: flex;
   gap: 0.65rem;
 }
+.workspace-menu-toggle {
+  align-items: center;
+  background: var(--color-white);
+  border: 1px solid var(--color-border-topbar);
+  border-radius: 8px;
+  color: var(--admin-ink);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+}
+.workspace-menu-toggle:hover {
+  background: var(--color-surface-filters);
+}
+.workspace-menu-toggle:focus-visible {
+  outline: 2px solid var(--admin-ink);
+  outline-offset: 2px;
+}
 .admin-title .menu-icon {
   color: var(--admin-ink);
   height: 20px;
@@ -1822,6 +1850,24 @@ a {
 }
 .header-actions {
   display: none;
+  flex: 0 0 auto;
+}
+.admin-shell--menu-collapsed .header-actions {
+  display: flex;
+}
+.header-actions .account-copy,
+.header-actions .account-chevron {
+  display: none;
+}
+.header-actions .account-trigger {
+  color: var(--color-heading);
+  padding: 0;
+}
+.header-actions .account-popover {
+  bottom: auto;
+  left: auto;
+  right: 0;
+  top: calc(100% + 0.45rem);
 }
 .preview-pill {
   background: var(--color-surface-chip);
@@ -3522,7 +3568,7 @@ a {
   }
   .admin-main {
     margin-left: 0;
-    padding: 1.15rem 0.9rem 5.5rem;
+    padding: 1.15rem 0.9rem var(--admin-mobile-bottom-padding, 5.5rem);
   }
   .admin-topbar {
     position: sticky;
@@ -3553,21 +3599,6 @@ a {
   }
   .header-actions {
     display: flex;
-    flex: 0 0 auto;
-  }
-  .header-actions .account-copy,
-  .header-actions .account-chevron {
-    display: none;
-  }
-  .header-actions .account-trigger {
-    color: var(--color-heading);
-    padding: 0;
-  }
-  .header-actions .account-popover {
-    bottom: auto;
-    left: auto;
-    right: 0;
-    top: calc(100% + 0.45rem);
   }
   .record-detail {
     padding: 1.25rem;

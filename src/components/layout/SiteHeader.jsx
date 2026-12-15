@@ -4,6 +4,8 @@ import { ROUTES } from "../../config/routes";
 import { BRAND, SITE_NAV, SITE_NAV_LABEL } from "../../content/site";
 import Icon from "../Icon";
 
+const COMPACT_NAV = "(max-width: 700px)";
+
 export default function SiteHeader({ compact = false }) {
   const path = window.location.pathname.replace(/\/+$/, "") || ROUTES.home;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -13,11 +15,19 @@ export default function SiteHeader({ compact = false }) {
 
   useEffect(() => {
     if (!menuOpen) return undefined;
+    const compactNav = window.matchMedia(COMPACT_NAV);
     function closeOutside(event) {
       if (!header.current?.contains(event.target)) setMenuOpen(false);
     }
+    function closeOnResize(event) {
+      if (!event.matches) setMenuOpen(false);
+    }
     document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
+    compactNav.addEventListener("change", closeOnResize);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      compactNav.removeEventListener("change", closeOnResize);
+    };
   }, [menuOpen]);
 
   return (
@@ -26,6 +36,7 @@ export default function SiteHeader({ compact = false }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
       }} onKeyDown={(event) => {
         if (event.key !== "Escape" || !menuOpen) return;
+        event.preventDefault();
         setMenuOpen(false);
         toggle.current?.focus();
       }}>
@@ -37,7 +48,7 @@ export default function SiteHeader({ compact = false }) {
         <button className="site-menu-toggle" type="button" ref={toggle} aria-expanded={menuOpen}
           aria-controls={navigationId} onClick={() => setMenuOpen((open) => !open)}>
           <Icon name={menuOpen ? "close" : "menu"} />
-          Menu
+          {menuOpen ? "Close" : "Menu"}
         </button>
         <nav id={navigationId} className="site-nav" aria-label={SITE_NAV_LABEL}>
           {SITE_NAV.map((link) => {

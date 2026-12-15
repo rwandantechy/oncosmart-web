@@ -266,6 +266,22 @@
 }
 .public-evidence-list a { text-decoration: underline; }
 .public-evidence-list small { color: var(--color-text-detail); }
+.registry-lookup { display: grid; gap: 0.65rem; margin-bottom: 1rem; }
+.registry-lookup h4, .registry-lookup h5, .registry-lookup p { margin: 0; }
+.registry-lookup-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.65rem; }
+.registry-lookup-form label { display: grid; gap: 0.25rem; flex: 1 0 min(100%, 12rem); }
+.registry-lookup-form input, .registry-lookup-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: 5px;
+  background: var(--color-white);
+  color: var(--color-heading);
+  font: inherit;
+}
+.registry-lookup-form .secondary-button { margin: 0; }
 .review-summary { background: var(--color-teal-surface-accent); padding: 1rem; border: 0; border-radius: 0.45rem; }
 .review-summary-oncology { margin-block: 0.65rem 0.85rem; }
 .review-summary-oncology a { display: inline-block; margin-top: 0.25rem; text-decoration: underline; }

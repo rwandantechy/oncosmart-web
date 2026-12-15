@@ -3,9 +3,10 @@ import Icon from "../components/Icon";
 import { formatDate } from "../utils/date";
 import { regulatorLabel } from "../utils/text";
 import { MarketMatches } from "./MarketAndCoverage";
+import PublicNoticeCheck from "./PublicNoticeCheck";
 import RegistryLookup from "./RegistryLookup";
 
-export default function MarketRegistrationDrawer({ alert, trigger, returnFocusId, onClose }) {
+export default function MarketRegistrationDrawer({ alert, trigger, returnFocusId, onClose, showNoticeCheck = false }) {
   const dialogRef = useRef(null);
   const titleId = useId();
   const context = [regulatorLabel(alert.source_org), alert.publish_date && formatDate(alert.publish_date)]
@@ -32,15 +33,17 @@ export default function MarketRegistrationDrawer({ alert, trigger, returnFocusId
       <div className="record-detail registry-drawer">
         <header className="record-detail-header registry-drawer-header">
           <div>
-            <p className="eyebrow">Market registrations</p>
+            <p className="eyebrow">{showNoticeCheck ? "Medicine notice" : "Market registrations"}</p>
             <h2 id={titleId}>{alert.product_name || "Product name unavailable"}</h2>
             {context && <p className="registry-drawer-context">{context}</p>}
           </div>
-          <button type="button" className="detail-close" aria-label="Close market registrations" onClick={onClose}>
+          <button type="button" className="detail-close"
+            aria-label={showNoticeCheck ? "Close medicine notice" : "Close market registrations"} onClick={onClose}>
             <Icon name="close" />
           </button>
         </header>
         <div className="registry-drawer-body">
+          {showNoticeCheck && <PublicNoticeCheck alert={alert} />}
           <MarketMatches recordId={alert.record_id} />
           <RegistryLookup productName={alert.product_name} />
         </div>

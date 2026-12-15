@@ -512,6 +512,12 @@
 }
 .registry-verified h3 { margin: 0 0 0.45rem; }
 .registry-verified p { margin: 0; }
+.registry-verified .notice-check-source { margin-top: 0.65rem; }
+.notice-check-source h4 { margin: 0; color: var(--color-heading); font-size: 0.88rem; }
+.notice-check-fields { margin: 0.35rem 0; display: grid; gap: 0.35rem; }
+.notice-check-fields dt { font-weight: 650; }
+.notice-check-fields dd { margin: 0; overflow-wrap: anywhere; }
+.notice-check-source p { margin-top: 0.35rem; white-space: pre-line; overflow-wrap: anywhere; }
 .record-registration-action {
   background: none;
   border: 0;

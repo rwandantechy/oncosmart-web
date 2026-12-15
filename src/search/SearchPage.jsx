@@ -101,7 +101,7 @@ export default function SearchPage() {
         </div>
       </main>
       <SiteFooter />
-      {registration && <MarketRegistrationDrawer {...registration} returnFocusId="notice-results-heading"
+      {registration && <MarketRegistrationDrawer {...registration} showNoticeCheck returnFocusId="notice-results-heading"
         onClose={() => setRegistration(null)} />}
     </>
   );

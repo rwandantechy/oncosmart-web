@@ -3,10 +3,11 @@ import { CROSS_MARKET } from "../../content/crossMarket";
 const TEXT = CROSS_MARKET.reading;
 
 function Quoted({ quote, children }) {
+  const showQuote = quote && (typeof children !== "string" || children.trim() !== quote.trim());
   return (
     <span className="cm-quoted">
       <span>{children}</span>
-      <q className="cm-quote">{quote}</q>
+      {showQuote && <q className="cm-quote">{quote}</q>}
     </span>
   );
 }

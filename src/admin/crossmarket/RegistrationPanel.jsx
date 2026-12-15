@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import Icon from "../../components/Icon";
 import ErrorBanner from "../../components/ui/ErrorBanner";
 import useAsyncData from "../../hooks/useAsyncData";
 import useCountryCatalog from "../../hooks/useCountryCatalog";
@@ -118,12 +119,17 @@ export default function RegistrationPanel({ recordId }) {
   const { data, loading, error } = useAsyncData(load);
 
   return (
-    <section className="cm-panel" aria-labelledby="cm-registration-heading">
-      <h3 id="cm-registration-heading">Market registrations</h3>
-      <p className="cm-muted">Check an official registry, then link the verified product to this notice.</p>
+    <section className="cm-panel cm-registration-panel" aria-labelledby="cm-registration-heading">
+      <div className="cm-panel-heading">
+        <span className="cm-panel-icon"><Icon name="markets" /></span>
+        <div>
+          <h3 id="cm-registration-heading">Market registrations</h3>
+          <p className="cm-muted">Check an official registry, then link the verified product to this notice.</p>
+        </div>
+      </div>
       {loading && <p role="status" className="cm-muted">Checking registrations on file…</p>}
       <ErrorBanner message={error} />
-      {!loading && !error && !data?.length && <p>No verified registrations are on file for this notice.</p>}
+      {!loading && !error && !data?.length && <p className="cm-registration-empty">No verified registrations are on file for this notice.</p>}
       {Boolean(data?.length) && (
         <ul className="public-evidence-list">
           {data.map((entry) => (
@@ -138,7 +144,8 @@ export default function RegistrationPanel({ recordId }) {
         </ul>
       )}
       {version > 0 && <p role="status" className="cm-decided">Registration link confirmed. Check the list above for the public entry.</p>}
-      <details open={formOpen} onToggle={(event) => setFormOpen(event.currentTarget.open)} className="cm-registration-disclosure">
+      <details open={formOpen} onToggle={(event) => setFormOpen(event.currentTarget.open)}
+        className="cm-registration-disclosure cm-registration-add">
         <summary>Add verified registration</summary>
         {formOpen && <RegistrationForm recordId={recordId} onSaved={() => {
           setFormOpen(false);

@@ -18,7 +18,7 @@ export const CROSS_MARKET = {
   picker: {
     heading: "Published notices",
     searchLabel: "Search notices",
-    searchPlaceholder: "Medicine, brand or reason",
+    searchPlaceholder: "Medicine or issue",
     searchButton: "Search",
     loading: "Loading notices…",
     empty: "No published notices match this search.",

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSessionUser } from "../auth/SessionContext";
+import Icon from "../components/Icon";
 import AdminLayout from "../components/layout/AdminLayout";
 import DataScopeNote from "../components/layout/DataScopeNote";
 import EmptyState from "../components/ui/EmptyState";
@@ -61,9 +62,14 @@ function NoticeAnalysis({ recordId, onOpen }) {
   }
 
   return (
-    <div aria-busy={view.loading}>
+    <div className="cm-analysis-content" aria-busy={view.loading}>
       {notice.ingredients.length ? (
-        <p><strong>{CROSS_MARKET.ingredientsLabel}</strong> {notice.ingredients.join(", ")}</p>
+        <div className="cm-ingredient-strip">
+          <strong>{CROSS_MARKET.ingredientsLabel}</strong>
+          <ul className="cm-chips">{notice.ingredients.map((ingredient) => (
+            <li key={ingredient} className="cm-chip">{ingredient}</li>
+          ))}</ul>
+        </div>
       ) : <p className="cm-warning">{CROSS_MARKET.noIngredient}</p>}
       {!data.reviews_available && <p className="cm-warning">{CROSS_MARKET.storeUnavailable}</p>}
       <NoticeReading notice={notice} reading={reading} onRead={read} />
@@ -88,24 +94,30 @@ function SelectedNotice({ recordId, onSelect }) {
   if (loading) return <p className="cm-muted" role="status">Loading notice…</p>;
   if (error) return <ErrorBanner message={error} />;
   if (!notice) return null;
+  const metadata = [
+    regulatorLabel(notice.source_org, notice.source_org),
+    marketLabel(notice.source_country),
+    notice.publish_date && formatDate(notice.publish_date),
+  ].filter(Boolean);
 
   return (
     <>
       <header className="cm-notice-head">
-        <h2>{notice.product_name || notice.record_id}</h2>
-        <p className="cm-muted">
-          {regulatorLabel(notice.source_org, notice.source_org)} · {marketLabel(notice.source_country)} ·{" "}
-          {formatDate(notice.publish_date)}
-          {notice.source_url && (
-            <>{" · "}<a href={notice.source_url} target="_blank" rel="noreferrer">{CROSS_MARKET.sourceLink}</a></>
-          )}
-        </p>
+        <div>
+          <h2>{notice.product_name || notice.record_id}</h2>
+          <p>{metadata.join(" · ")}</p>
+        </div>
+        {notice.source_url && (
+          <a className="cm-source-action" href={notice.source_url} target="_blank" rel="noreferrer">
+            {CROSS_MARKET.sourceLink} <Icon name="arrowRight" />
+          </a>
+        )}
       </header>
       <RegistrationPanel recordId={recordId} />
-      <details className="cm-panel cm-registration-disclosure" onToggle={(event) => {
+      <details className="cm-panel cm-analysis cm-registration-disclosure" onToggle={(event) => {
         if (event.currentTarget.open) setAnalysisLoaded(true);
       }}>
-        <summary>Notice analysis and related recalls</summary>
+        <summary><Icon name="noticeReview" />Notice analysis and related recalls</summary>
         {analysisLoaded && <NoticeAnalysis recordId={recordId} onOpen={onSelect} />}
       </details>
     </>
@@ -134,7 +146,7 @@ export default function CrossMarketPage() {
   return (
     <AdminLayout active={WORKSPACE_SECTIONS.crossMarket} title={CROSS_MARKET.title}>
       <section className="review-page cm-page">
-        <div className="review-hero">
+        <div className="review-hero cm-hero">
           <div>
             <h2>{CROSS_MARKET.hero.heading}</h2>
             <p>{CROSS_MARKET.hero.intro}</p>

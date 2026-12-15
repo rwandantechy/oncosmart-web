@@ -9,6 +9,10 @@ export const marketResources = (signal) => request("/api/market-resources", { si
 export const getCountryCatalog = () => request("/api/countries", { anonymous: true });
 export const marketMatches = (id, signal) =>
   request(`/api/alerts/${encodeURIComponent(id)}/registrations`, { signal, anonymous: true });
+export const saveMarketRegistration = (body) =>
+  write(withQuery(`${admin}/registrations`, { preserve_existing: "true" }), "PUT", body);
+export const confirmMarketRegistration = (id, body) =>
+  write(`${admin}/alerts/${encodeURIComponent(id)}/registrations`, "PUT", body);
 export const submitConcern = (body) => request("/api/concerns", { method: "POST", body, anonymous: true });
 export const saveReporter = (reference, body) =>
   request(`/api/concerns/${encodeURIComponent(reference)}/profile`, { method: "POST", body, anonymous: true });

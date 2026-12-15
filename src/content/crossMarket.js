@@ -11,9 +11,9 @@ export function marketLabel(market) {
 export const CROSS_MARKET = {
   title: "Cross-market review",
   hero: {
-    heading: "Where else could this notice matter?",
+    heading: "Check registrations in other markets",
     intro:
-      "Pick a published notice. Check what it affects, decide what kind of notice it is, then review other regulators' notices that share a lot code or a named firm for the same medicine. Every decision is yours: the system proposes, it never concludes.",
+      "Choose a published notice and use the official registry to verify and record a match.",
   },
   picker: {
     heading: "Published notices",
@@ -36,7 +36,7 @@ export const CROSS_MARKET = {
   },
   empty: {
     title: "Choose a notice",
-    body: "Select a published notice on the left to review its cross-market evidence.",
+    body: "Select a published notice to check registrations linked to it.",
   },
   loadError: "This notice's cross-market evidence could not be loaded. Please try again.",
   storeUnavailable:

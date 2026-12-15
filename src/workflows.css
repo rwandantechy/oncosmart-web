@@ -1027,6 +1027,7 @@
 .cm-search { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
 .cm-search label { flex: 1; }
 .cm-search input,
+.cm-registration-form input:not([type="checkbox"]),
 .cm-form select,
 .cm-form textarea,
 .cm-note input {
@@ -1112,6 +1113,10 @@
 .cm-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; margin: 0.5rem 0; }
 .cm-form label, .cm-note { display: grid; gap: 0.25rem; color: var(--color-text-subtle); font-size: 0.7rem; font-weight: 700; }
 .cm-form-wide { grid-column: 1 / -1; }
+.cm-registration-form { border: 0; min-inline-size: 0; padding: 0; }
+.cm-registration-form .cm-registration-check { display: flex; align-items: baseline; }
+.cm-registration-disclosure > summary { cursor: pointer; font-weight: 700; color: var(--color-heading); }
+.cm-registration-disclosure[open] > summary { margin-bottom: 0.65rem; }
 .cm-form-actions { display: flex; align-items: center; gap: 0.7rem; }
 .cm-questions { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
 .cm-questions th, .cm-questions td {

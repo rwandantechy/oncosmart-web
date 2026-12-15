@@ -41,7 +41,7 @@ export default function RegistryLookup({ productName }) {
 
   return (
     <section className="registry-lookup" aria-label="Search an official medicine database">
-      <h3>Search a regulator database</h3>
+      <h4>Search a regulator database</h4>
       <p>Compare the exact product and pack in the official entry. Search results alone do not establish a match to the notice.</p>
       <form onSubmit={search} className="registry-lookup-form">
         <label>
@@ -67,7 +67,7 @@ export default function RegistryLookup({ productName }) {
         {view?.results?.length === 0 && <p>No matching entries returned. Try the local brand or search the database directly.</p>}
         {view?.results?.length > 0 && (
           <>
-            <h4>Database results</h4>
+            <h5>Database results</h5>
             {view.results.length === REGISTRY_RESULT_LIMIT && <p>Showing up to {REGISTRY_RESULT_LIMIT} entries. Refine the name or open the database for more.</p>}
             <ul className="public-evidence-list">
               {view.results.map((row) => (

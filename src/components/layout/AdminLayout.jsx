@@ -49,23 +49,25 @@ export default function AdminLayout({ active, title, warning, children }) {
       </aside>
 
       <main id={MAIN_CONTENT_ID} className="admin-main">
-        <div className="admin-topbar">
-          <div className="admin-title">
-            <button
-              type="button"
-              className="workspace-menu-toggle"
-              aria-controls={sidebarId}
-              aria-expanded={!collapsed}
-              aria-label={menuLabel}
-              title={menuLabel}
-              onClick={toggleWorkspaceMenu}
-            >
-              <Icon name={collapsed ? "menu" : "chevronLeft"} variant="menu" />
-            </button>
-            <h1>{title}</h1>
+        <header className="admin-topbar">
+          <div className="admin-topbar-inner">
+            <div className="admin-title">
+              <button
+                type="button"
+                className="workspace-menu-toggle"
+                aria-controls={sidebarId}
+                aria-expanded={!collapsed}
+                aria-label={menuLabel}
+                title={menuLabel}
+                onClick={toggleWorkspaceMenu}
+              >
+                <Icon name={collapsed ? "menu" : "chevronLeft"} />
+              </button>
+              <h1>{title}</h1>
+            </div>
+            <HeaderActions />
           </div>
-          <HeaderActions />
-        </div>
+        </header>
         {warning ? <AdminWarning {...warning} /> : null}
         {children}
       </main>

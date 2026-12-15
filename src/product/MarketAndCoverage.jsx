@@ -1,110 +1,89 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { coverage, marketMatches } from "../services/productService";
 import { formatDate } from "../utils/date";
 
-function RegistrationResults({ recordId }) {
-  const [rows, setRows] = useState(null);
-  const [failed, setFailed] = useState(false);
+function DisclosureData({ load, loadingText, errorText, children }) {
+  const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     const controller = new AbortController();
-    marketMatches(recordId, controller.signal)
-      .then((matches) => {
-        if (!controller.signal.aborted) setRows(matches);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
+    load(controller.signal).then((rows) => {
+      if (!controller.signal.aborted) setResult(Array.isArray(rows) ? { rows } : { failed: true });
+    }).catch(() => {
+      if (!controller.signal.aborted) setResult({ failed: true });
+    });
     return () => controller.abort();
-  }, [recordId, attempt]);
+  }, [load, attempt]);
 
-  if (failed) {
-    return <p>Registration evidence is temporarily unavailable.{" "}
-      <button type="button" className="reset-button" onClick={() => {
-        setFailed(false);
+  if (result?.failed) return (
+    <div className="public-disclosure-message">
+      <p role="alert">{errorText}</p>
+      <button type="button" className="secondary-button" onClick={() => {
+        setResult(null);
         setAttempt((current) => current + 1);
       }}>Try again</button>
-    </p>;
-  }
-  if (rows === null) return <p>Loading verified registration links…</p>;
-  if (rows.length === 0) {
-    return <p>No verified registration links are on file for this notice. Registration status in other markets is unknown here.</p>;
-  }
-
-  return (
-    <>
-      <p>These records verify product registration. Local regulatory actions, distribution and affected lots require separate evidence.</p>
-      <ul className="registration-list">
-        {rows.map((row) => {
-          const fields = [
-            ["Brand", row.brand],
-            ["Licence holder", row.licence_holder],
-            ["Manufacturer", row.manufacturer],
-            ["Strength", row.strength],
-            ["Dosage form", row.dosage_form],
-            ["Registry checked", row.checked_on && formatDate(row.checked_on)],
-            ["Match confirmed", row.confirmed_at && formatDate(row.confirmed_at)],
-          ].filter(([, value]) => value);
-
-          return (
-            <li key={`${row.country}:${row.registration_number}`}>
-              <h4>{row.country}</h4>
-              <dl>{fields.map(([label, value]) => (
-                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-              ))}</dl>
-              <a href={row.registry_url} target="_blank" rel="noreferrer">
-                Registry entry {row.registration_number}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </>
+    </div>
   );
+  return result ? children(result.rows) : <p role="status">{loadingText}</p>;
 }
 
 export function MarketMatches({ recordId }) {
-  const [open, setOpen] = useState(false);
+  const load = useCallback((signal) => marketMatches(recordId, signal), [recordId]);
   return (
-    <details className="notice-pack-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Registrations in other markets</summary>
-      {open && (
-        <div className="product-match-panel" aria-live="polite">
-          <RegistrationResults key={recordId} recordId={recordId} />
-        </div>
-      )}
-    </details>
+    <section className="registry-verified" aria-label="Verified matches for this notice">
+          <h3>Verified matches for this notice</h3>
+          <DisclosureData key={recordId} load={load} loadingText="Looking up verified registrations…"
+            errorText="Registration evidence is temporarily unavailable.">
+            {(rows) => rows.length ? (
+              <>
+                <p>These entries show registration. Distribution, local regulatory action, and affected lots require separate evidence.</p>
+                <ul className="public-evidence-list">
+                  {rows.map((row) => (
+                    <li key={`${row.country}:${row.registration_number}`}>
+                      <strong>{row.country}</strong>
+                      <a href={row.registry_url} target="_blank" rel="noreferrer">
+                        {row.brand} · {row.registration_number}
+                      </a>
+                      {row.licence_holder && <small>Licence holder {row.licence_holder}</small>}
+                      {row.manufacturer && <small>Manufacturer {row.manufacturer}</small>}
+                      {row.strength && <small>Strength {row.strength}</small>}
+                      {row.dosage_form && <small>Dosage form {row.dosage_form}</small>}
+                      {row.checked_on && <small>Registry checked {formatDate(row.checked_on)}</small>}
+                      {row.confirmed_at && <small>Match confirmed {formatDate(row.confirmed_at)}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : <p>No verified matches are on file for this notice. Registration status in other markets is unknown here.</p>}
+          </DisclosureData>
+    </section>
   );
 }
 
 export function SourceCoverage() {
   const [open, setOpen] = useState(false);
-  const [rows, setRows] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const controller = new AbortController();
-    setFailed(false);
-    coverage(controller.signal).then(setRows).catch((failure) => {
-      if (failure.name !== "AbortError") setFailed(true);
-    });
-    return () => controller.abort();
-  }, [open]);
-
   return (
     <details className="card product-coverage" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Sources and dates covered</summary>
-      {failed ? <p role="status">Coverage is temporarily unavailable. Close and reopen this panel to retry.</p>
-        : !rows ? <p role="status">Loading source coverage…</p>
-        : <ul>{rows.map((source) => (
-          <li key={source.id}>
-            <strong>{source.name}</strong> · {source.published_count} published
-            {source.latest_publication ? ` · Latest notice ${formatDate(source.latest_publication)}` : ""}
-            {source.last_success_at ? ` · Last collected ${formatDate(source.last_success_at)}` : " · Collection date pending"}
-            {source.last_result === "failed" ? " · Latest collection failed" : ""}
-          </li>
-        ))}</ul>}
+      {open && (
+        <DisclosureData load={coverage} loadingText="Loading source coverage…"
+          errorText="Source coverage is temporarily unavailable.">
+          {(rows) => rows.length ? (
+            <ul className="public-evidence-list">
+              {rows.map((source) => (
+                <li key={source.id}>
+                  <strong>{source.name}</strong>
+                  <small>{source.published_count} published</small>
+                  {source.latest_publication && <small>Latest notice {formatDate(source.latest_publication)}</small>}
+                  {source.last_success_at && <small>Last collected {formatDate(source.last_success_at)}</small>}
+                  {source.last_result === "failed" && <small>Latest collection failed</small>}
+                </li>
+              ))}
+            </ul>
+          ) : <p>Source coverage is unavailable.</p>}
+        </DisclosureData>
+      )}
     </details>
   );
 }

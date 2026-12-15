@@ -46,6 +46,8 @@ export default function useReviewQueue() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [bulkProgress, setBulkProgress] = useState(null);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [view, setView] = useState("ready");
@@ -55,8 +57,10 @@ export default function useReviewQueue() {
     setLoading(true);
     setError("");
     try {
-      const page = await listPending({ signal });
-      setItems(page.items || []);
+      const page = await listPending({ signal, includeScreened: true });
+      const pending = page.items || [];
+      setItems(pending);
+      setSelectedIds((current) => new Set(pending.filter((item) => item.status !== "screened" && current.has(item.record_id)).map((item) => item.record_id)));
     } catch (err) {
       if (err?.name === "AbortError") return;
       setError(err?.message || REVIEW.loadError);
@@ -73,7 +77,7 @@ export default function useReviewQueue() {
   }, [reload]);
 
   const groups = useMemo(() => {
-    const groups = { ready: [], evidence: [], excluded: [], all: [] };
+    const groups = { ready: [], evidence: [], unclear: [], excluded: [], all: [] };
     for (const item of items) {
       if (!matchesFilters(item, filters)) continue;
       groups.all.push(item);
@@ -112,26 +116,73 @@ export default function useReviewQueue() {
   const updateFilter = useCallback((key, value) => {
     setFilters((current) => ({ ...current, [key]: value }));
     setPage(1);
+    setSelectedIds(new Set());
   }, []);
 
   const clearFilters = useCallback(() => {
     setFilters(EMPTY_FILTERS);
     setPage(1);
+    setSelectedIds(new Set());
   }, []);
 
   function selectView(value) {
+    if (value !== view) setSelectedIds(new Set());
     setView(value);
     setPage(1);
   }
 
-  async function act(recordId, action, { remove = true } = {}) {
+  function removeFromQueue(ids) {
+    setItems((current) => current.filter((item) => !ids.has(item.record_id)));
+    setSelectedIds((current) => new Set([...current].filter((id) => !ids.has(id))));
+  }
+
+  function selectNotices(ids, checked) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (checked) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }
+
+  async function rejectSelected() {
+    if (loading || busyId || bulkProgress || !selectedIds.size) return 0;
+    const ids = [...selectedIds];
+    const rejected = new Set();
+    let firstError = "";
+    setError("");
+    setBulkProgress({ completed: 0, total: ids.length });
+    try {
+      for (const [index, id] of ids.entries()) {
+        try {
+          await rejectReview(id);
+          rejected.add(id);
+        } catch (error) {
+          firstError ||= error?.message || REVIEW.actionError;
+          if (error?.status === 401 || error?.status === 403) break;
+        }
+        setBulkProgress({ completed: index + 1, total: ids.length });
+      }
+      const remaining = ids.length - rejected.size;
+      if (remaining) {
+        setError(`${remaining} selected ${remaining === 1 ? "notice remains" : "notices remain"} for retry. ${firstError}`);
+      }
+      return rejected.size;
+    } finally {
+      removeFromQueue(rejected);
+      setBulkProgress(null);
+    }
+  }
+
+  async function act(recordId, action) {
+    if (bulkProgress) return null;
     setBusyId(recordId);
     setError("");
     try {
       const result = await action(recordId);
-      if (remove) {
-        setItems((current) => current.filter((item) => item.record_id !== recordId));
-      }
+      removeFromQueue(new Set([recordId]));
       return result || true;
     } catch (err) {
       setError(err?.message || REVIEW.actionError);
@@ -142,6 +193,7 @@ export default function useReviewQueue() {
   }
 
   async function save(recordId, fields) {
+    if (bulkProgress) return null;
     setBusyId(recordId);
     setError("");
     try {
@@ -162,6 +214,8 @@ export default function useReviewQueue() {
     items: filteredItems.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     total: filteredItems.length,
     queueTotal: items.length,
+    activeTotal: items.filter((item) => ["ready", "evidence"].includes(reviewView(item))).length,
+    selectableTotal: filteredItems.filter((item) => item.status !== "screened").length,
     counts: Object.fromEntries(Object.entries(groups).map(([key, records]) => [key, records.length])),
     view,
     selectView,
@@ -170,6 +224,14 @@ export default function useReviewQueue() {
     setPage,
     loading,
     busyId,
+    bulkProgress,
+    selectedIds,
+    selectNotices,
+    selectFiltered: () => selectNotices(
+      filteredItems.filter((item) => item.status !== "screened").map((item) => item.record_id), true,
+    ),
+    clearSelection: () => setSelectedIds(new Set()),
+    rejectSelected,
     error,
     filters,
     countries,

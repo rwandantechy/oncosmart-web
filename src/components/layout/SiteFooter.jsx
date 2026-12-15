@@ -15,7 +15,9 @@ export default function SiteFooter() {
       <div className="container site-footer-inner">
         <p className="footer-description">{FOOTER.description}</p>
         <p className="footer-copyright">{copyrightLine(new Date().getFullYear())}</p>
-        <img src={ASSETS.partnerLogo} alt={FOOTER.partnerLogoAlt} />
+        <img src={ASSETS.partnerLogo}
+          srcSet={`${ASSETS.partnerLogoSmall} 400w, ${ASSETS.partnerLogo} 640w`}
+          sizes="220px" width="640" height="226" loading="lazy" decoding="async" alt={FOOTER.partnerLogoAlt} />
         <div className="footer-links">
           {FOOTER.links.map((link) => (
             <a

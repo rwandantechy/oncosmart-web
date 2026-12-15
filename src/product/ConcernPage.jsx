@@ -85,7 +85,7 @@ function OptionalProfile({ saved, country }) {
 }
 
 function Handoff({ saved, country, onStartOver }) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   const [preparing, setPreparing] = useState(false);
   const [formError, setFormError] = useState("");
   const summary = useRef(null);
@@ -94,9 +94,11 @@ function Handoff({ saved, country, onStartOver }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(saved.handoff.summary);
-      setCopied(true);
+      setCopyStatus("Product details copied.");
     } catch {
-      summary.current.select();
+      summary.current?.focus();
+      summary.current?.select();
+      setCopyStatus("Copy the selected text using your device’s copy command.");
     }
   }
   async function downloadForm() {
@@ -123,7 +125,6 @@ function Handoff({ saved, country, onStartOver }) {
             <p>Reference <strong>{saved.reference}</strong></p>
           </div>
         </div>
-        <OptionalProfile saved={saved} country={country} />
         <p>To file an official report, submit the details to the reporting service below.</p>
         {saved.handoff.prefilled_form && (
           <>
@@ -140,9 +141,11 @@ function Handoff({ saved, country, onStartOver }) {
           {saved.handoff.url
             ? <a className="search-button" href={saved.handoff.url} target="_blank" rel="noreferrer">Open {saved.handoff.label}<Icon name="external" /></a>
             : <a className="search-button" href={saved.handoff.directory_url} target="_blank" rel="noreferrer">Find a national medicines authority<Icon name="external" /></a>}
-          <button type="button" className="secondary-button" onClick={copy}>{copied ? "Copied" : "Copy product details"}</button>
+          <button type="button" className="secondary-button" onClick={copy}>Copy product details</button>
         </div>
+        {copyStatus && <p role="status">{copyStatus}</p>}
       </section>
+      <OptionalProfile saved={saved} country={country} />
       <div><button type="button" className="secondary-button" onClick={onStartOver}>Flag another product</button></div>
     </>
   );
@@ -151,10 +154,13 @@ function Handoff({ saved, country, onStartOver }) {
 export default function ConcernPage() {
   const countries = useCountryCatalog();
   const requestId = useRef(null);
+  const pageHeading = useRef(null);
+  const errorMessage = useRef(null);
   const [saved, setSaved] = useState(null);
   const [country, setCountry] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  useEffect(() => { if (error) errorMessage.current?.focus(); }, [error]);
 
   async function submit(event) {
     event.preventDefault();
@@ -192,14 +198,15 @@ export default function ConcernPage() {
   function restart() {
     requestId.current = null;
     setSaved(null);
+    pageHeading.current?.focus();
   }
 
   return (
     <>
       <SiteHeader />
-      <main id={MAIN_CONTENT_ID} className="container product-page product-stack concern-page">
+      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="container product-page product-stack concern-page">
         <header className="concern-heading">
-          <h1>Flag a product concern</h1>
+          <h1 ref={pageHeading} tabIndex={-1}>Flag a product concern</h1>
           {!saved && <p className="concern-intro">Send a private product concern to EveryDoseMatters. You can continue to the official reporting service after saving. No account is needed.</p>}
         </header>
         {saved ? <Handoff saved={saved} country={country} onStartOver={restart} /> : (
@@ -236,7 +243,7 @@ export default function ConcernPage() {
                   I have kept patient names, contact details, and medical records out of this flag and its photos.
                 </label>
               </fieldset>
-              {error && <p className="concern-error" role="alert">{error}</p>}
+              {error && <p className="concern-error" ref={errorMessage} tabIndex={-1} role="alert">{error}</p>}
               <div className="concern-actions"><button className="search-button" disabled={pending}>{pending ? "Saving…" : "Save private concern"}</button></div>
             </form>
           </div>

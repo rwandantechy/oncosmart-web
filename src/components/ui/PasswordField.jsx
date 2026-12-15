@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AUTH_SHARED } from "../../content/auth";
 
 export default function PasswordField({
+  id,
   name,
   value,
   onChange,
@@ -17,6 +18,7 @@ export default function PasswordField({
   return (
     <div className="password-field">
       <input
+        id={id}
         name={name}
         type={visible ? "text" : "password"}
         value={value}

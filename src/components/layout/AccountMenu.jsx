@@ -21,6 +21,7 @@ export default function AccountMenu() {
         className="account-trigger"
         type="button"
         onClick={() => setOpen((current) => !current)}
+        aria-label={user?.name ? ACCOUNT.profileLabel(user.name) : "Account menu"}
         aria-expanded={open}
         aria-haspopup="menu"
       >

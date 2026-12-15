@@ -24,6 +24,7 @@ export default function ReviewPage() {
   const [feedback, setFeedback] = useState("");
   const [dirty, setDirty] = useState(false);
   const [summaryVersion, setSummaryVersion] = useState(0);
+  const bulkBusy = Boolean(queue.bulkProgress);
 
   async function runAction(action, message) {
     const id = selected?.record_id;
@@ -43,6 +44,14 @@ export default function ReviewPage() {
       setSummaryVersion((version) => version + 1);
       setDirty(false);
     }
+  }
+
+  async function rejectSelected() {
+    const count = queue.selectedIds.size;
+    if (!count || !window.confirm(`Reject ${count} selected ${count === 1 ? "notice" : "notices"}?`)) return;
+    setFeedback("");
+    const rejected = await queue.rejectSelected();
+    if (rejected) setFeedback(`${rejected} ${rejected === 1 ? "notice" : "notices"} rejected.`);
   }
 
   const emptyCopy = queue.hasFilters ? REVIEW.emptyFiltered : queue.queueTotal ? REVIEW.emptyGroup : REVIEW.empty;
@@ -66,13 +75,13 @@ export default function ReviewPage() {
             <p className="review-count" aria-live="polite">
               {queue.loading
                 ? REVIEW.busyLabel
-                : REVIEW.count(queue.queueTotal)}
+                : REVIEW.count(queue.activeTotal)}
             </p>
             <IconButton
               name="restart"
               label={REVIEW.refreshLabel}
               onClick={() => queue.reload()}
-              disabled={queue.loading || Boolean(queue.busyId)}
+              disabled={queue.loading || Boolean(queue.busyId) || bulkBusy}
               showLabel
             />
           </div>
@@ -81,7 +90,7 @@ export default function ReviewPage() {
           <div className="review-triage" role="group" aria-label="Review queue views">
             {Object.entries(REVIEW_VIEWS).map(([key, { label, description }]) => (
               <button key={key} type="button" className="review-triage-card" data-view={key}
-                aria-pressed={queue.view === key} onClick={() => queue.selectView(key)}>
+                aria-pressed={queue.view === key} disabled={bulkBusy} onClick={() => queue.selectView(key)}>
                 <span className="review-triage-label">{label} <strong>{queue.counts[key]}</strong></span>
                 {description && <small>{description}</small>}
               </button>
@@ -89,16 +98,43 @@ export default function ReviewPage() {
           </div>
         )}
         {queue.queueTotal > 0 || queue.hasFilters ? (
-          <ReviewFilters
-            filters={queue.filters}
-            countries={queue.countries}
-            regulators={queue.regulators}
-            issues={queue.issues}
-            hasFilters={queue.hasFilters}
-            onChange={queue.updateFilter}
-            onClear={queue.clearFilters}
-          />
+          <fieldset disabled={bulkBusy} className="review-filter-controls">
+            <ReviewFilters
+              filters={queue.filters}
+              countries={queue.countries}
+              regulators={queue.regulators}
+              issues={queue.issues}
+              hasFilters={queue.hasFilters}
+              onChange={queue.updateFilter}
+              onClear={queue.clearFilters}
+            />
+          </fieldset>
         ) : null}
+        {!queue.loading && queue.selectableTotal > 0 && (
+          <div className="review-bulk-controls" role="group" aria-label="Bulk review actions">
+            <p role="status">
+              {bulkBusy
+                ? `Processed ${queue.bulkProgress.completed} of ${queue.bulkProgress.total} selected notices…`
+                : `${queue.selectedIds.size} selected`}
+            </p>
+            {queue.selectableTotal > 1 && (
+              <button type="button" className="secondary-button" onClick={queue.selectFiltered}
+                disabled={bulkBusy || queue.selectedIds.size === queue.selectableTotal}>
+                Select all {queue.selectableTotal} in this view
+              </button>
+            )}
+            {queue.selectedIds.size > 0 && (
+              <>
+                <button type="button" className="secondary-button" disabled={bulkBusy}
+                  onClick={queue.clearSelection}>Clear selection</button>
+                <button type="button" className="review-btn review-btn-reject"
+                  disabled={bulkBusy || Boolean(queue.busyId)} onClick={rejectSelected}>
+                  Reject selected
+                </button>
+              </>
+            )}
+          </div>
+        )}
         {showEmpty ? (
           <EmptyState icon="check" title={emptyCopy.title} body={emptyCopy.body} />
         ) : (
@@ -106,6 +142,9 @@ export default function ReviewPage() {
             items={queue.items}
             loading={queue.loading}
             busyId={queue.busyId}
+            bulkBusy={bulkBusy}
+            selectedIds={queue.selectedIds}
+            onSelect={queue.selectNotices}
             onOpen={(record) => { setDirty(false); setFeedback(""); setSelected(record); }}
           />
         )}
@@ -119,10 +158,10 @@ export default function ReviewPage() {
           issues={(selected.validation_errors || []).map((issue) => REVIEW.issueLabel(issue))}
           issuesHeading={REVIEW.issuesHeading}
           onClose={() => { if (!queue.busyId) setSelected(null); }}
-          overview={<ReviewSummary key={`${selected.record_id}-${summaryVersion}`} recordId={selected.record_id} />}
+          overview={<ReviewSummary key={`${selected.record_id}-${summaryVersion}`} record={selected} />}
           reviewEvidence={<ReviewEvidence record={selected} />}
           actions={
-            <>
+            selected.status === "screened" ? null : <>
               <ErrorBanner message={queue.error} />
               <a className="secondary-button" href={`${ROUTES.adminAssistant}?${new URLSearchParams({ review: selected.record_id })}`}>
                 Ask about this notice

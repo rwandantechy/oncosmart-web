@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Icon from "../components/Icon";
 import { regulatorLabel } from "../utils/text";
 
@@ -17,6 +17,7 @@ function FilterSelect({ name, label, options, value, onChange, format = (value) 
 
 export default function SearchForm({ filters, countries, regulators, onApply }) {
   const [draft, setDraft] = useState(filters);
+  const filterPanel = useRef(null);
   const activeFilters = [filters.country, filters.regulator, filters.from, filters.to].filter(Boolean).length;
 
   function update(event) {
@@ -25,7 +26,9 @@ export default function SearchForm({ filters, countries, regulators, onApply }) 
   }
 
   return (
-    <form className="notice-search-form" role="search" onSubmit={(event) => {
+    <form className="notice-search-form" role="search" onInvalidCapture={(event) => {
+      if (filterPanel.current?.contains(event.target)) filterPanel.current.open = true;
+    }} onSubmit={(event) => {
       event.preventDefault();
       onApply({ ...draft, q: draft.q.trim() });
     }}>
@@ -38,7 +41,7 @@ export default function SearchForm({ filters, countries, regulators, onApply }) 
         </div>
         <button className="search-button" type="submit">Search notices</button>
       </div>
-      <details className="notice-filters" open={activeFilters > 0 || undefined}>
+      <details ref={filterPanel} className="notice-filters" open={activeFilters > 0 || undefined}>
         <summary>
           <span>Filter by country, regulator or date</span>
           {activeFilters > 0 && <span className="active-filter-count">{activeFilters} active</span>}

@@ -11,7 +11,7 @@ export const REVIEW = {
     href: ANCHORS.dataScope,
   },
   hero: {
-    heading: "Notices waiting for review",
+    heading: "Collected notices",
     intro:
       "Open a notice to check the source and product details before deciding whether to publish it.",
   },
@@ -31,7 +31,7 @@ export const REVIEW = {
   },
   emptyGroup: {
     title: "No drafts in this view",
-    body: "Choose another view to see the remaining drafts.",
+    body: "Choose another view to see collected notices.",
   },
   pagination: {
     regionLabel: "Review pages",
@@ -51,7 +51,7 @@ export const REVIEW = {
   },
   tableHeadings: [
     "Publication",
-    "Matched product",
+    "Product named in notice",
     "Needs attention",
     "Country",
     "Reporting regulator",
@@ -83,7 +83,7 @@ export const REVIEW = {
   overviewNote: (total) =>
     `${total} notice${total === 1 ? "" : "s"} waiting for review after the latest collection.`,
   fields: {
-    product_name: "Matched product",
+    product_name: "Product name",
     reason: "Reason",
     source_country: "Country value",
     publish_date: "Publication date",

@@ -13,20 +13,20 @@ function autoCompleteFor(field, mode) {
 
 export default function AuthPage({ mode }) {
   const copy = AUTH_COPY[mode];
-  const { form, status, error, loading, ready, updateField, submit } = useAuthForm(mode);
+  const { form, status, error, loading, updateField, submit } = useAuthForm(mode);
   const fields = AUTH_FIELDS.filter(
     (field) => !field.signupOnly || mode === AUTH_MODES.signup,
   );
 
   return (
-    <main id={MAIN_CONTENT_ID} className="auth-page">
+    <main id={MAIN_CONTENT_ID} tabIndex={-1} className="auth-page">
       <div className="auth-brand-panel">
         <a className="auth-brand" href={ROUTES.home} aria-label={BRAND.productHomeLabel}>
           <img src={ASSETS.logoOnDark} alt={BRAND.productName} />
         </a>
         <div className="auth-message">
           <p className="eyebrow">{AUTH_SHARED.eyebrow}</p>
-          <h1>{AUTH_SHARED.panelHeading}</h1>
+          <p className="auth-brand-title">{AUTH_SHARED.panelHeading}</p>
           <p>{copy.panelIntro}</p>
         </div>
         <div className="auth-panel-footer">
@@ -40,15 +40,16 @@ export default function AuthPage({ mode }) {
           </a>
           <div className="auth-heading">
             <p className="eyebrow">{copy.eyebrow}</p>
-            <h2 id={AUTH_SHARED.headingId}>{copy.heading}</h2>
+            <h1 id={AUTH_SHARED.headingId}>{copy.heading}</h1>
             <p>{copy.intro}</p>
           </div>
           <form className="auth-form" onSubmit={submit}>
             {fields.map((field) => (
-              <label key={field.name}>
-                {field.label}
+              <div className="auth-field" key={field.name}>
+                <label htmlFor={`auth-${field.name}`}>{field.label}</label>
                 {field.type === "password" ? (
                   <PasswordField
+                    id={`auth-${field.name}`}
                     name={field.name}
                     value={form[field.name]}
                     onChange={updateField}
@@ -60,6 +61,7 @@ export default function AuthPage({ mode }) {
                   />
                 ) : (
                   <input
+                    id={`auth-${field.name}`}
                     name={field.name}
                     type={field.type}
                     value={form[field.name]}
@@ -71,7 +73,7 @@ export default function AuthPage({ mode }) {
                     required
                   />
                 )}
-              </label>
+              </div>
             ))}
             {error && (
               <p className="auth-feedback error" role="alert">
@@ -86,7 +88,7 @@ export default function AuthPage({ mode }) {
             <button
               className="auth-submit"
               type="submit"
-              disabled={loading || !ready}
+              disabled={loading || Boolean(status)}
               aria-busy={loading}
             >
               {loading ? AUTH_SHARED.submitLoadingLabel : copy.submitLabel}

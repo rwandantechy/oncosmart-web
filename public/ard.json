@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:notices.everydosematters.org:oncology-medicine-notices",
+      "displayName": "EveryDoseMatters public medicine notices",
+      "description": "Search published oncology medicine recalls and safety notices and find links to the reporting regulators.",
+      "type": "text/html",
+      "url": "https://notices.everydosematters.org/",
+      "representativeQueries": [
+        "Find recalls for an oncology medicine by active ingredient.",
+        "Find the original regulator notice for an oncology medicine recall."
+      ]
+    }
+  ]
+}

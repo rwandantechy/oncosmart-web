@@ -1,4 +1,6 @@
 /* Public lookup and reporting */
+.site-header ~ main { scroll-margin-top: 5rem; }
+.content-page h1 { margin-bottom: 0.5rem; }
 .notice-directory {
   width: min(100% - 2 * var(--page-gutter), 1140px);
   padding-block: clamp(1.5rem, 4vw, 3.5rem) 3rem;
@@ -48,6 +50,7 @@
   box-shadow: 0 0 0 3px var(--color-teal-focus-glow);
 }
 .notice-search-input input { min-height: 48px; font-size: 1rem; }
+.notice-search-input input { min-width: 0; }
 .notice-search-form .search-button, .concern-actions .search-button {
   border-radius: 0.6rem;
   min-height: 48px;
@@ -161,6 +164,12 @@
 }
 .notice-filter-fields :is(select, input) { margin-top: 0.35rem; }
 .notice-filter-fields select { appearance: auto; text-overflow: ellipsis; }
+.notice-filter-fields :is(input, select):focus-visible,
+.local-market-field select:focus-visible,
+.concern-page :is(input, textarea):focus-visible {
+  outline: 2px solid var(--color-teal-rule);
+  outline-offset: 2px;
+}
 .notice-directory-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.38fr);
@@ -174,12 +183,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-height: 3.2rem;
   margin-bottom: 0.75rem;
 }
 .notice-results-heading h2 { font-size: 1.45rem; font-weight: 750; margin: 0; scroll-margin-top: 7rem; }
-.notice-results-heading p { color: var(--color-text-body); font-size: 0.84rem; }
 .notice-list { display: grid; gap: 0.8rem; }
+.notice-list .notice-card-placeholder {
+  align-content: start;
+  min-block-size: 14rem;
+}
+.notice-card-placeholder .skeleton-line {
+  animation: none;
+  background: var(--color-surface-chip);
+}
+.notice-card-placeholder .skeleton-line:first-child { width: 60%; }
+.notice-card-placeholder .skeleton-line:last-child { width: 40%; }
+.notice-results .pagination span { color: var(--color-text-detail); }
 .notice-card, .notice-context-panel {
   border: 1px solid var(--color-border-card);
   background: white;
@@ -266,7 +284,38 @@
 .registration-list h4 { font-weight: 750; }
 .registration-list dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .registration-list a { font-size: 0.88rem; text-decoration: underline; overflow-wrap: anywhere; }
+.public-disclosure-message .secondary-button { margin-block: 0.6rem; }
+.public-evidence-list { display: grid; gap: 0.6rem; margin-block: 0.65rem; }
+.public-evidence-list li {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  padding: 0.65rem;
+  border: 1px solid var(--color-border-detail);
+  border-radius: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.public-evidence-list a { text-decoration: underline; }
+.public-evidence-list small { color: var(--color-text-detail); }
+.registry-lookup { display: grid; gap: 0.65rem; margin-bottom: 1rem; }
+.registry-lookup h4, .registry-lookup h5, .registry-lookup p { margin: 0; }
+.registry-lookup-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.65rem; }
+.registry-lookup-form label { display: grid; gap: 0.25rem; flex: 1 0 min(100%, 12rem); }
+.registry-lookup-form input, .registry-lookup-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: 5px;
+  background: var(--color-white);
+  color: var(--color-heading);
+  font: inherit;
+}
+.registry-lookup-form .secondary-button { margin: 0; }
 .review-summary { background: var(--color-teal-surface-accent); padding: 1rem; border: 0; border-radius: 0.45rem; }
+.review-summary-oncology { margin-block: 0.65rem 0.85rem; }
+.review-summary-oncology a { display: inline-block; margin-top: 0.25rem; text-decoration: underline; }
 .review-summary-result { display: grid; gap: 0.65rem; }
 .review-summary-result .review-summary-source { font-size: 0.8rem; }
 .review-summary-result dl { display: grid; gap: 0.6rem; }
@@ -274,10 +323,13 @@
 .review-summary-result dd { white-space: pre-line; overflow-wrap: anywhere; }
 .review-summary-result a { justify-self: start; text-decoration: underline; }
 .notice-context { display: grid; gap: 0.85rem; }
+.notice-context .product-coverage { margin: 0; }
+.notice-context .product-coverage summary { padding-block: 0.4rem; }
 .notice-context-panel h2 { font-weight: 750; font-size: 1rem; }
 .notice-context-panel a { display: inline-block; margin-top: 0.65rem; }
 .concern-page { max-width: 67rem; padding-top: clamp(1.5rem, 4vw, 3rem); }
 .concern-heading { margin-bottom: 0.35rem; }
+.concern-heading h1, .concern-receipt h2 { scroll-margin-top: 5rem; }
 .concern-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.37fr);
@@ -350,7 +402,11 @@
   cursor: pointer;
 }
 .concern-photos small { color: var(--color-text-detail); font-weight: 400; }
-.concern-form .concern-error { padding: 0.75rem; background: var(--color-error-surface); }
+.concern-form .concern-error {
+  padding: 0.75rem;
+  background: var(--color-error-surface);
+  scroll-margin-top: 5rem;
+}
 .concern-page .product-form .product-check { align-items: flex-start; font-weight: 500; }
 .concern-page .product-check input { flex: 0 0 auto; width: 1rem; height: 1rem; margin-top: 0.2rem; }
 .concern-receipt {
@@ -461,6 +517,17 @@
 .review-edit-disclosure { width: 100%; border-top: 1px solid var(--color-border-detail); }
 .review-edit-disclosure .review-edit-form { margin-bottom: 0.55rem; }
 .review-actions .review-btn { min-height: 42px; }
+.review-bulk-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-block: 0.75rem;
+}
+.review-bulk-controls p { margin-inline-end: auto; }
+.review-filter-controls { min-width: 0; border: 0; padding: 0; }
+.review-select-cell { width: 2.75rem; }
+.review-select-cell input { width: 1rem; height: 1rem; accent-color: var(--color-teal-deep); }
 
 @media (max-width: 760px) {
   .notice-directory-grid { grid-template-columns: 1fr; }
@@ -492,10 +559,10 @@
     padding: 0.8rem;
   }
   .review-queue-table tbody td { display: block; padding: 0; border: 0; }
-  .review-queue-table tbody td:nth-child(2),
-  .review-queue-table tbody td:nth-child(3),
+  .review-queue-table tbody .review-product-cell,
+  .review-queue-table tbody .review-issue-cell,
   .review-queue-table tbody td:last-child { width: 100%; }
-  .review-queue-table tbody td:nth-child(2) { order: -1; }
+  .review-queue-table tbody .review-product-cell { order: -1; }
   .review-queue-table .review-link { min-height: 42px; }
 }
 
@@ -1007,6 +1074,7 @@
 .cm-search { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
 .cm-search label { flex: 1; }
 .cm-search input,
+.cm-registration-form input:not([type="checkbox"]),
 .cm-form select,
 .cm-form textarea,
 .cm-note input {
@@ -1092,6 +1160,10 @@
 .cm-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; margin: 0.5rem 0; }
 .cm-form label, .cm-note { display: grid; gap: 0.25rem; color: var(--color-text-subtle); font-size: 0.7rem; font-weight: 700; }
 .cm-form-wide { grid-column: 1 / -1; }
+.cm-registration-form { border: 0; min-inline-size: 0; padding: 0; }
+.cm-registration-form .cm-registration-check { display: flex; align-items: baseline; }
+.cm-registration-disclosure > summary { cursor: pointer; font-weight: 700; color: var(--color-heading); }
+.cm-registration-disclosure[open] > summary { margin-bottom: 0.65rem; }
 .cm-form-actions { display: flex; align-items: center; gap: 0.7rem; }
 .cm-questions { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
 .cm-questions th, .cm-questions td {

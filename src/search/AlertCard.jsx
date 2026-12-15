@@ -51,24 +51,30 @@ function NoticeGlance({ glance, reason }) {
 
   const plain = GLANCE.problems[glance.problem];
   const headline = plain || glance.event;
-  // The event is the regulator's own text: show it once, inside their wording when it came from there.
-  const eventInWording = Boolean(glance.event && wording.includes(glance.event.replace(/…$/, "").slice(1)));
-  const detail = plain && glance.event && !eventInWording ? glance.event : null;
-  const showWording = wording && (plain || !eventInWording);
+  const eventText = (glance.event || "").trim();
+  const eventIsWholeWording = Boolean(
+    eventText
+      && !eventText.endsWith("…")
+      && wording === eventText
+  );
+  const detail = plain && glance.event && !eventIsWholeWording ? glance.event : null;
+  const showWording = wording && (plain || !eventIsWholeWording);
   const hiddenLots = glance.lot_count - glance.lots.length;
+  const kindLabel = GLANCE.kinds[glance.kind] || null;
+  const scopeLabel = GLANCE.scope[glance.scope] || GLANCE.scope.not_stated;
 
   return (
     <div className="notice-glance">
-      {(glance.kind || glance.compounded) && (
+      {(kindLabel || glance.compounded) && (
         <div className="notice-glance-tags">
-          {glance.kind && <span className={`notice-kind notice-kind-${glance.kind}`}>{GLANCE.kinds[glance.kind]}</span>}
+          {kindLabel && <span className={`notice-kind notice-kind-${glance.kind}`}>{kindLabel}</span>}
           {glance.compounded && <span className="notice-kind">{GLANCE.compounded}</span>}
         </div>
       )}
       {headline ? <p className="notice-glance-headline">{headline}</p> : <p>{GLANCE.noReason}</p>}
       {detail && <p className="notice-glance-detail">{detail}</p>}
       <p className="notice-glance-scope">
-        {GLANCE.scope[glance.scope]}
+        {scopeLabel}
         {glance.lots.map((lot) => <code key={lot}>{lot}</code>)}
         {hiddenLots > 0 && <span> {GLANCE.moreLots(hiddenLots)}</span>}
       </p>

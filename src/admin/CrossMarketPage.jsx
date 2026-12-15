@@ -113,7 +113,7 @@ function SelectedNotice({ recordId, onSelect }) {
           </a>
         )}
       </header>
-      <RegistrationPanel recordId={recordId} />
+      <RegistrationPanel recordId={recordId} productName={notice.product_name} />
       <details className="cm-panel cm-analysis cm-registration-disclosure" onToggle={(event) => {
         if (event.currentTarget.open) setAnalysisLoaded(true);
       }}>

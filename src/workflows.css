@@ -1299,6 +1299,46 @@
   font-size: 0.82rem;
 }
 .cm-registration-add > summary::after { margin-inline-start: 0.35rem; }
+.cm-registration-workflow { margin-top: 0.8rem; }
+.cm-registration-search { flex-wrap: wrap; align-items: end; }
+.cm-registration-search label {
+  display: grid;
+  gap: 0.25rem;
+  flex-basis: 12rem;
+  color: var(--color-text-subtle);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.cm-registration-tools { display: flex; flex-wrap: wrap; gap: 0.45rem 0.85rem; margin-top: 0.85rem; font-size: 0.78rem; }
+.cm-registration-results { margin-top: 0.9rem; }
+.cm-registration-results h4, .cm-registration-draft h4 { margin: 0 0 0.45rem; color: var(--color-heading); font-size: 0.88rem; font-weight: 700; }
+.cm-registration-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border-detail);
+  border-radius: 0.5rem;
+}
+.cm-registration-results li > div { min-width: 0; overflow-wrap: anywhere; }
+.cm-registration-results small { display: block; color: var(--color-text-subtle); }
+.cm-reused-registration {
+  padding: 0.7rem;
+  background: var(--color-teal-surface-accent);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.cm-reused-registration dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.5rem;
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+}
+.cm-reused-registration dt { color: var(--color-text-subtle); }
+.cm-reused-registration dd { margin: 0; font-weight: 650; }
 .cm-analysis[open] > summary { border-bottom: 1px solid var(--color-border-detail); padding-bottom: 0.75rem; }
 .cm-analysis > summary .icon { color: var(--color-teal-success-text); }
 .cm-form-actions { display: flex; align-items: center; gap: 0.7rem; }

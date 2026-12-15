@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { coverage, marketMatches } from "../services/productService";
 import { formatDate } from "../utils/date";
-import RegistryLookup from "./RegistryLookup";
 
 function DisclosureData({ load, loadingText, errorText, children }) {
   const [result, setResult] = useState(null);
@@ -29,16 +28,11 @@ function DisclosureData({ load, loadingText, errorText, children }) {
   return result ? children(result.rows) : <p role="status">{loadingText}</p>;
 }
 
-export function MarketMatches({ recordId, productName }) {
-  const [open, setOpen] = useState(false);
+export function MarketMatches({ recordId }) {
   const load = useCallback((signal) => marketMatches(recordId, signal), [recordId]);
   return (
-    <details className="notice-pack-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Check market registrations</summary>
-      {open && (
-        <div className="public-disclosure-message">
-          <RegistryLookup key={recordId} productName={productName} />
-          <h4>Verified matches for this notice</h4>
+    <section className="registry-verified" aria-label="Verified matches for this notice">
+          <h3>Verified matches for this notice</h3>
           <DisclosureData key={recordId} load={load} loadingText="Looking up verified registrations…"
             errorText="Registration evidence is temporarily unavailable.">
             {(rows) => rows.length ? (
@@ -63,9 +57,7 @@ export function MarketMatches({ recordId, productName }) {
               </>
             ) : <p>No verified matches are on file for this notice.</p>}
           </DisclosureData>
-        </div>
-      )}
-    </details>
+    </section>
   );
 }
 

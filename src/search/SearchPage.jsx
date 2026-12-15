@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import EmptyState from "../components/ui/EmptyState";
 import Pagination from "../components/ui/Pagination";
 import Skeleton from "../components/ui/Skeleton";
@@ -8,6 +8,7 @@ import { ROUTES } from "../config/routes";
 import { PUBLIC_NOTICE_PAGE_SIZE, SKELETON_LINES } from "../config/ui";
 import { MAIN_CONTENT_ID } from "../content/states";
 import { SourceCoverage } from "../product/MarketAndCoverage";
+import MarketRegistrationDrawer from "../product/MarketRegistrationDrawer";
 import AlertCard from "./AlertCard";
 import LocalRegulatorFinder from "./LocalRegulatorFinder";
 import SearchForm from "./SearchForm";
@@ -23,6 +24,7 @@ const paginationLabels = {
 export default function SearchPage() {
   const { filters, page, facets, data, error, loading, apply, reset, retry } = useAlertSearch();
   const resultsHeading = useRef(null);
+  const [registration, setRegistration] = useState(null);
   const filtered = Object.values(filters).some(Boolean);
   const total = data?.total ?? 0;
   const pageCount = Math.ceil(total / PUBLIC_NOTICE_PAGE_SIZE);
@@ -80,7 +82,8 @@ export default function SearchPage() {
                     <Skeleton className="notice-card notice-card-placeholder" lines={SKELETON_LINES.card} />
                   </>
                 )
-                : items.map((alert) => <AlertCard key={alert.record_id} alert={alert} />)}
+                : items.map((alert) => <AlertCard key={alert.record_id} alert={alert}
+                  onCheckRegistrations={(notice, trigger) => setRegistration({ alert: notice, trigger })} />)}
             </div>
             {items.length > 0 && (
               <Pagination page={page} pageCount={pageCount} onChange={(next) => showResults(filters, next)}
@@ -98,6 +101,8 @@ export default function SearchPage() {
         </div>
       </main>
       <SiteFooter />
+      {registration && <MarketRegistrationDrawer {...registration} returnFocusId="notice-results-heading"
+        onClose={() => setRegistration(null)} />}
     </>
   );
 }

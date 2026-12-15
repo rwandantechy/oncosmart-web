@@ -1,6 +1,7 @@
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import Pagination from "../components/ui/Pagination";
 import { RECORDS_REVIEW } from "../content/admin";
+import MarketRegistrationDrawer from "../product/MarketRegistrationDrawer";
 import { uniqueValues } from "../utils/text";
 import RecordDetailDrawer from "./records/RecordDetailDrawer";
 import RecordsExport from "./records/RecordsExport";
@@ -10,6 +11,7 @@ import useRecordsReview from "./records/useRecordsReview";
 
 const RecordsReview = forwardRef(function RecordsReview({ sources, onError }, ref) {
   const shellRef = useRef(null);
+  const [registration, setRegistration] = useState(null);
   const review = useRecordsReview({ onError });
 
   useImperativeHandle(
@@ -54,6 +56,7 @@ const RecordsReview = forwardRef(function RecordsReview({ sources, onError }, re
           records={review.records}
           loading={review.loading}
           onOpen={review.openRecord}
+          onCheckRegistrations={(alert, trigger) => setRegistration({ alert, trigger })}
         />
         <Pagination
           page={review.page}
@@ -69,6 +72,8 @@ const RecordsReview = forwardRef(function RecordsReview({ sources, onError }, re
           onClose={review.closeRecord}
         />
       ) : null}
+      {registration && <MarketRegistrationDrawer {...registration} returnFocusId="dashboard-records-title"
+        onClose={() => setRegistration(null)} />}
     </section>
   );
 });

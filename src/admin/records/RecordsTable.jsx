@@ -4,7 +4,7 @@ import { RECORDS_REVIEW } from "../../content/admin";
 import { formatDate } from "../../utils/date";
 import { regulatorLabel, withFallback } from "../../utils/text";
 
-export default function RecordsTable({ records, loading, onOpen }) {
+export default function RecordsTable({ records, loading, onOpen, onCheckRegistrations }) {
   const columns = RECORDS_REVIEW.tableHeadings.length;
 
   return (
@@ -28,6 +28,11 @@ export default function RecordsTable({ records, loading, onOpen }) {
                 >
                   <strong>{withFallback(item.product_name)}</strong>
                   <small>{withFallback(item.reason, RECORDS_REVIEW.missingReason)}</small>
+                </button>
+                <button type="button" className="record-registration-action" aria-haspopup="dialog"
+                  aria-label={`Check market registrations for ${withFallback(item.product_name)}`}
+                  onClick={(event) => onCheckRegistrations(item, event.currentTarget)}>
+                  Check market registrations
                 </button>
               </td>
               <td>

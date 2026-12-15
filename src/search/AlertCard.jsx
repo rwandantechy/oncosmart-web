@@ -1,8 +1,7 @@
-import { MarketMatches } from "../product/MarketAndCoverage";
 import { formatDate } from "../utils/date";
 import { regulatorLabel } from "../utils/text";
 
-export default function AlertCard({ alert }) {
+export default function AlertCard({ alert, onCheckRegistrations }) {
   const title = alert.product_name || "Product name unavailable";
   const productFields = [
     ["Manufacturer", alert.manufacturer],
@@ -28,6 +27,11 @@ export default function AlertCard({ alert }) {
         {alert.source_fallback_url && (
           <a href={alert.source_fallback_url} target="_blank" rel="noreferrer">FDA enforcement data (JSON)</a>
         )}
+        <button type="button" className="secondary-button" aria-haspopup="dialog"
+          aria-label={`Check market registrations for ${title}`}
+          onClick={(event) => onCheckRegistrations(alert, event.currentTarget)}>
+          Check market registrations
+        </button>
       </div>
       <details className="notice-pack-details">
         <summary>Product and pack details</summary>
@@ -38,7 +42,6 @@ export default function AlertCard({ alert }) {
           ? <p>{alert.more_info}</p>
           : <p>No additional pack or lot details are available in this record.</p>}
       </details>
-      <MarketMatches recordId={alert.record_id} productName={alert.product_name} />
     </article>
   );
 }

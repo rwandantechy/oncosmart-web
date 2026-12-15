@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { coverage, marketMatches } from "../services/productService";
 import { formatDate } from "../utils/date";
-import RegistryLookup from "./RegistryLookup";
 
 function DisclosureData({ load, loadingText, errorText, children }) {
   const [result, setResult] = useState(null);
@@ -29,43 +28,36 @@ function DisclosureData({ load, loadingText, errorText, children }) {
   return result ? children(result.rows) : <p role="status">{loadingText}</p>;
 }
 
-export function MarketMatches({ recordId, productName }) {
-  const [open, setOpen] = useState(false);
+export function MarketMatches({ recordId }) {
   const load = useCallback((signal) => marketMatches(recordId, signal), [recordId]);
   return (
-    <details className="notice-pack-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Check market registrations</summary>
-      {open && (
-        <div className="public-disclosure-message">
-          <RegistryLookup key={recordId} productName={productName} />
-          <h4>Verified matches for this notice</h4>
-          <DisclosureData key={recordId} load={load} loadingText="Looking up verified registrations…"
-            errorText="Registration evidence is temporarily unavailable.">
-            {(rows) => rows.length ? (
-              <>
-                <p>These entries show registration. Distribution, local regulatory action, and affected lots require separate evidence.</p>
-                <ul className="public-evidence-list">
-                  {rows.map((row) => (
-                    <li key={`${row.country}:${row.registration_number}`}>
-                      <strong>{row.country}</strong>
-                      <a href={row.registry_url} target="_blank" rel="noreferrer">
-                        {row.brand} · {row.registration_number}
-                      </a>
-                      {row.licence_holder && <small>Licence holder {row.licence_holder}</small>}
-                      {row.manufacturer && <small>Manufacturer {row.manufacturer}</small>}
-                      {row.strength && <small>Strength {row.strength}</small>}
-                      {row.dosage_form && <small>Dosage form {row.dosage_form}</small>}
-                      {row.checked_on && <small>Registry checked {formatDate(row.checked_on)}</small>}
-                      {row.confirmed_at && <small>Match confirmed {formatDate(row.confirmed_at)}</small>}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : <p>No verified matches are on file for this notice.</p>}
-          </DisclosureData>
-        </div>
-      )}
-    </details>
+    <section className="registry-verified">
+      <h3>Verified matches for this notice</h3>
+      <DisclosureData load={load} loadingText="Looking up verified registrations…"
+        errorText="Registration evidence is temporarily unavailable.">
+        {(rows) => rows.length ? (
+          <>
+            <p>These entries show registration. Distribution, local regulatory action, and affected lots require separate evidence.</p>
+            <ul className="public-evidence-list">
+              {rows.map((row) => (
+                <li key={`${row.country}:${row.registration_number}`}>
+                  <strong>{row.country}</strong>
+                  <a href={row.registry_url} target="_blank" rel="noreferrer">
+                    {row.brand} · {row.registration_number}
+                  </a>
+                  {row.licence_holder && <small>Licence holder {row.licence_holder}</small>}
+                  {row.manufacturer && <small>Manufacturer {row.manufacturer}</small>}
+                  {row.strength && <small>Strength {row.strength}</small>}
+                  {row.dosage_form && <small>Dosage form {row.dosage_form}</small>}
+                  {row.checked_on && <small>Registry checked {formatDate(row.checked_on)}</small>}
+                  {row.confirmed_at && <small>Match confirmed {formatDate(row.confirmed_at)}</small>}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : <p>No verified matches are on file for this notice.</p>}
+      </DisclosureData>
+    </section>
   );
 }
 

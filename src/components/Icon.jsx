@@ -63,6 +63,7 @@ const ICON_PATHS = {
       <path d="m13 6 6 6-6 6" />
     </>
   ),
+  arrowUpRight: <path d="M6 18 18 6M8 6h10v10" />,
   chevronLeft: <path d="m15 18-6-6 6-6" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,

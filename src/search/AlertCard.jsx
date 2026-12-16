@@ -1,3 +1,4 @@
+import Icon from "../components/Icon";
 import { formatDate } from "../utils/date";
 import { regulatorLabel } from "../utils/text";
 
@@ -17,7 +18,7 @@ export default function AlertCard({ alert, onCheckRegistrations }) {
         {alert.source_url && (
           <a className="notice-source-link" href={alert.source_url} target="_blank" rel="noreferrer"
             aria-label={`Open regulator notice for ${title} (new tab)`}>
-            Open regulator notice <span aria-hidden="true">↗</span>
+            Open regulator notice <Icon name="arrowUpRight" />
           </a>
         )}
         {alert.source_fallback_url && (
